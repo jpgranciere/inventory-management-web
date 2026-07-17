@@ -1,0 +1,27 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.tela-principal {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+@media (max-width: 900px) {
+  .app-layout {
+    display: block;
+  }
+
+  .tela-principal {
+    width: 100%;
+  }
+}

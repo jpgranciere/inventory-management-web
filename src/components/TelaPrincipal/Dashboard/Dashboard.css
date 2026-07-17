@@ -1,0 +1,808 @@
+.main-dashboard{
+    min-height: calc(100vh - 58px);
+    padding: 16px;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgb(255 255 255 / 10%) 1px, transparent 1px);
+    background-size: 4px 4px;
+}
+
+.cabecalho-dashboard{
+    min-height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 12px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    color: var(--selection-text);
+    border: 3px solid #000000;
+    box-shadow: inset 2px 2px 0 #5A5AFF, inset -2px -2px 0 #000040, 4px 4px 0 #000000;
+}
+
+.cabecalho-dashboard-conteudo{
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.cabecalho-dashboard-icone{
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    background: #C0C0C0;
+    color: #000080;
+    border: 2px solid;
+    border-color: #FFFFFF #404040 #404040 #FFFFFF;
+    box-shadow: 1px 1px 0 #000000;
+}
+
+.dashboard-controles{
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.dashboard-controles span{
+    width: 23px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: #C0C0C0;
+    color: #000000;
+    border: 2px solid;
+    border-color: #FFFFFF #404040 #404040 #FFFFFF;
+    box-shadow: 1px 1px 0 #000000;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.cabecalho-dashboard h1{
+    font-size: 22px;
+}
+
+.cabecalho-dashboard p{
+    margin-top: 3px;
+    font-size: 13px;
+}
+
+.cards{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px 0 12px;
+}
+
+.cards .produtos-cadastrados,
+.cards .vendas-hoje,
+.cards .estoque-total,
+.cards .caixa-aberto{
+    display: flex;
+    flex: 1 1 240px;
+    min-width: 0;
+    height: 110px;
+    padding: 12px;
+    justify-content: center;
+    align-items: center;
+    background: var(--surface-light);
+    border: 3px solid #000000;
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #808080,
+        3px 3px 0 #000000;
+    cursor: default;
+    transition: background-color 150ms ease,
+                transform 150ms ease,
+                box-shadow 150ms ease;
+    position: relative;
+}
+
+.cards > div:hover{
+    background: #FFFFFF;
+    transform: translate(-1px, -1px);
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #808080,
+        4px 4px 0 #000000;
+}
+
+.cards .produtos-cadastrados,
+.cards .vendas-hoje,
+.cards .estoque-total,
+.cards .caixa-aberto{
+    justify-content: flex-start;
+    gap: 14px;
+}
+
+.cards .card-icone{
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0 #000000;
+}
+
+.produtos-cadastrados .card-icone{
+    background: #000080;
+}
+
+.vendas-hoje .card-icone{
+    background: #008000;
+}
+
+.estoque-total .card-icone{
+    background: #FFD700;
+    color: #000000;
+}
+
+.caixa-aberto .card-icone{
+    background: #008080;
+}
+
+.caixa-aberto.caixa-encerrado .card-icone{
+    background: #808080;
+}
+
+.cards .card-informacoes{
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-wrap: anywhere;
+}
+
+.card-informacoes .quantidade-produtos,
+.card-informacoes .valor-vendas,
+.card-informacoes .quantidade-estoque{
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.caixa-aberto .status-caixa{
+    position: absolute;
+    right: 8px;
+    bottom: 7px;
+    padding: 2px 7px;
+    border: 2px solid #000000;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 2px 2px 0 #000000;
+}
+
+.caixa-aberto .status-caixa.aberto{
+    background: #00A000;
+    color: #FFFFFF;
+}
+
+.caixa-aberto .status-caixa.fechado{
+    background: #C00000;
+    color: #FFFFFF;
+}
+
+.card-informacoes .status-produtos{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.status-produtos .produtos-ativos{
+    color: #008000;
+}
+
+.status-produtos .produtos-inativos{
+    color: #C00000;
+}
+
+.dashboard-detalhes{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 14px;
+    padding-top: 4px;
+}
+
+.painel-dashboard{
+    min-width: 0;
+    padding: 14px;
+    background: var(--window);
+    border: 3px solid #000000;
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #808080,
+        4px 4px 0 #000000;
+    outline: 1px solid #404040;
+    outline-offset: -5px;
+}
+
+.painel-dashboard > h2,
+.painel-titulo{
+    min-height: 32px;
+    margin: -14px -14px 12px;
+    padding: 6px 9px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    color: var(--selection-text);
+    border-bottom: 2px solid #000000;
+    box-shadow: inset 1px 1px 0 #5A5AFF, inset -1px -1px 0 #000040;
+}
+
+.painel-dashboard > h2,
+.painel-titulo h2{
+    margin-bottom: 0;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.estoque-baixo{
+    flex: 1 1 280px;
+}
+
+.vendas-recentes{
+    flex: 2 1 460px;
+}
+
+.resumo-caixa{
+    flex: 1 1 300px;
+    display: flex;
+    flex-direction: column;
+}
+
+.lista-estoque-baixo{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    padding-right: 5px;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-color: #808080 #DFDFDF;
+    scrollbar-width: auto;
+}
+
+.lista-estoque-baixo::-webkit-scrollbar{
+    width: 16px;
+}
+
+.lista-estoque-baixo::-webkit-scrollbar-track{
+    background: #DFDFDF;
+    border: 2px solid;
+    border-color: #808080 #FFFFFF #FFFFFF #808080;
+}
+
+.lista-estoque-baixo::-webkit-scrollbar-thumb{
+    background: #C0C0C0;
+    border: 2px solid;
+    border-color: #FFFFFF #404040 #404040 #FFFFFF;
+}
+
+.lista-estoque-baixo li{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px;
+    background: #FFFFFF;
+    border-top: 2px solid #808080;
+    border-left: 2px solid #808080;
+    border-right: 2px solid #FFFFFF;
+    border-bottom: 2px solid #FFFFFF;
+}
+
+.produto-imagem{
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    background: #000080;
+    color: #FFFFFF;
+    border: 2px solid #000000;
+    box-shadow: inset 2px 2px 0 #5A5AFF, inset -2px -2px 0 #000040;
+}
+
+.produto-dados{
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.produto-dados strong{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.produto-dados span{
+    font-size: 13px;
+}
+
+.estoque-minimo{
+    flex-shrink: 0;
+    padding: 4px 6px;
+    background: #C00000;
+    color: #FFFFFF;
+    border: 2px solid #000000;
+    box-shadow: 2px 2px 0 #000000;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.painel-titulo{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.painel-titulo a{
+    color: #FFFFFF;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.painel-titulo a:hover{
+    color: #FFFF00;
+}
+
+.tabela-container{
+    max-width: 100%;
+    overflow-x: auto;
+    border: 2px solid;
+    border-color: #808080 #FFFFFF #FFFFFF #808080;
+}
+
+.vendas-recentes table{
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    background: #FFFFFF;
+    font-size: 13px;
+}
+
+.vendas-recentes th,
+.vendas-recentes td{
+    padding: 7px 8px;
+    border: 1px solid #808080;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.vendas-recentes th{
+    background: #000080;
+    color: #FFFFFF;
+    font-weight: 900;
+}
+
+.vendas-recentes tbody tr:nth-child(even){
+    background: #E8E8E8;
+}
+
+.pagamento{
+    display: inline-block;
+    padding: 2px 5px;
+    border: 1px solid #000000;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.pagamento.pix{
+    background: #008080;
+}
+
+.pagamento.debito{
+    background: #008000;
+}
+
+.pagamento.credito{
+    background: #000080;
+}
+
+.resumo-caixa dl{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 6px 10px;
+    background: #FFFFFF;
+    border: 2px solid;
+    border-color: #808080 #FFFFFF #FFFFFF #808080;
+}
+
+.resumo-caixa dl > div{
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px dotted #404040;
+}
+
+.resumo-caixa dd{
+    flex-shrink: 0;
+    font-weight: 900;
+}
+
+.valor-dinheiro{
+    color: #008000;
+}
+
+.valor-debito{
+    color: #007070;
+}
+
+.valor-credito{
+    color: #000080;
+}
+
+.valor-pix{
+    color: #6A0DAD;
+}
+
+.resumo-caixa .total-vendas{
+    margin-top: 4px;
+    border-top: 3px double #000000;
+    border-bottom: 0;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.btn-fechar-caixa{
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #000080;
+    color: #FFFFFF;
+    border-top: 3px solid #5A5AFF;
+    border-left: 3px solid #5A5AFF;
+    border-right: 3px solid #000000;
+    border-bottom: 3px solid #000000;
+    box-shadow: 3px 3px 0 #000000;
+    font: inherit;
+    font-weight: 900;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-fechar-caixa:hover{
+    background: #0000A8;
+}
+
+.btn-fechar-caixa:focus-visible,
+.fechamento-titulo-barra button:focus-visible,
+.fechamento-acoes button:focus-visible,
+.fechamento-sucesso button:focus-visible{
+    outline: 2px dotted #FFFFFF;
+    outline-offset: -6px;
+}
+
+.btn-fechar-caixa:active{
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000000;
+    border-color: #000000 #5A5AFF #5A5AFF #000000;
+}
+
+.btn-fechar-caixa:disabled{
+    background: #808080;
+    color: #D0D0D0;
+    border-color: #E0E0E0 #404040 #404040 #E0E0E0;
+    box-shadow: 2px 2px 0 #000000;
+    cursor: not-allowed;
+    text-shadow: 1px 1px 0 #404040;
+}
+
+.caixa-fechado-info{
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 7px 8px;
+    background: #D9FFD9;
+    color: #006000;
+    border: 2px solid;
+    border-color: #808080 #FFFFFF #FFFFFF #808080;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.dashboard-modal-fundo{
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgb(0 0 0 / 55%);
+}
+
+.fechamento-modal{
+    width: min(520px, 100%);
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    background: var(--window);
+    border: 3px solid #000000;
+    box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #808080, 6px 6px 0 #000000;
+}
+
+.fechamento-titulo-barra{
+    min-height: 33px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 7px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    color: #FFFFFF;
+    border-bottom: 2px solid #000000;
+}
+
+.fechamento-titulo-barra button,
+.fechamento-acoes button,
+.fechamento-sucesso button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 11px;
+    background: var(--button);
+    color: #000000;
+    border: 2px solid;
+    border-color: #FFFFFF #404040 #404040 #FFFFFF;
+    box-shadow: 2px 2px 0 #000000;
+    font: inherit;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.fechamento-titulo-barra button{
+    width: 24px;
+    height: 22px;
+    padding: 0;
+    box-shadow: 1px 1px 0 #000000;
+}
+
+.fechamento-modal form{
+    padding: 12px;
+}
+
+.fechamento-alerta{
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+    padding: 9px;
+    background: #FFFFC7;
+    border: 2px solid #808000;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.fechamento-alerta svg{
+    flex-shrink: 0;
+    color: #B08000;
+}
+
+.fechamento-modal fieldset{
+    padding: 10px;
+    border: 2px groove #FFFFFF;
+}
+
+.fechamento-modal legend{
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.fechamento-resumo{
+    background: #FFFFFF;
+    border: 2px solid;
+    border-color: #404040 #FFFFFF #FFFFFF #404040;
+}
+
+.fechamento-resumo > div{
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 8px;
+    border-bottom: 1px dotted #808080;
+}
+
+.fechamento-resumo > div:last-child{
+    border-bottom: 0;
+}
+
+.fechamento-resumo dd{
+    font-weight: 900;
+}
+
+.fechamento-campo{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 11px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.fechamento-campo > div{
+    position: relative;
+}
+
+.fechamento-campo > div strong{
+    position: absolute;
+    top: 50%;
+    left: 9px;
+    z-index: 1;
+    transform: translateY(-50%);
+}
+
+.fechamento-campo input,
+.fechamento-campo textarea{
+    width: 100%;
+    min-height: 35px;
+    padding: 7px 9px;
+    background: #FFFFFF;
+    border: 2px solid;
+    border-color: #404040 #FFFFFF #FFFFFF #404040;
+    border-radius: 0;
+    outline: none;
+    font: inherit;
+}
+
+.fechamento-campo input{
+    padding-left: 36px;
+}
+
+.fechamento-campo textarea{
+    resize: vertical;
+}
+
+.fechamento-diferenca{
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 7px 9px;
+    border: 1px solid;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.fechamento-diferenca.correta{
+    background: #D9FFD9;
+    color: #006000;
+    border-color: #008000;
+}
+
+.fechamento-diferenca.divergente{
+    background: #FFD9D9;
+    color: #900000;
+    border-color: #900000;
+}
+
+.fechamento-acoes{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 13px;
+}
+
+.fechamento-acoes .confirmar{
+    background: #000080;
+    color: #FFFFFF;
+    border-color: #5A5AFF #000040 #000040 #5A5AFF;
+}
+
+.fechamento-sucesso{
+    width: min(430px, 100%);
+    padding: 24px 18px 18px;
+    background: var(--window);
+    border: 3px solid #000000;
+    box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #808080, 6px 6px 0 #000000;
+    text-align: center;
+}
+
+.fechamento-sucesso > svg{
+    color: #008000;
+}
+
+.fechamento-sucesso h2{
+    margin-top: 7px;
+    font-size: 19px;
+}
+
+.fechamento-sucesso p{
+    margin-top: 7px;
+}
+
+.fechamento-sucesso button{
+    min-width: 100px;
+    margin-top: 15px;
+}
+
+@media (max-width: 520px){
+    .main-dashboard{
+        padding: 10px;
+    }
+
+    .cabecalho-dashboard{
+        align-items: flex-start;
+    }
+
+    .dashboard-controles span:not(:last-child){
+        display: none;
+    }
+
+    .cabecalho-dashboard h1{
+        font-size: 19px;
+    }
+
+    .cabecalho-dashboard p{
+        font-size: 11px;
+    }
+
+    .cards{
+        gap: 10px;
+    }
+
+    .cards .produtos-cadastrados,
+    .cards .vendas-hoje,
+    .cards .estoque-total,
+    .cards .caixa-aberto{
+        flex-basis: 100%;
+    }
+
+    .lista-estoque-baixo li{
+        flex-wrap: wrap;
+    }
+
+    .estoque-minimo{
+        margin-left: 54px;
+    }
+
+    .resumo-caixa dl > div{
+        flex-wrap: wrap;
+        gap: 4px 12px;
+    }
+
+    .caixa-fechado-info{
+        grid-template-columns: auto 1fr;
+    }
+
+    .caixa-fechado-info strong{
+        grid-column: 2;
+    }
+
+    .fechamento-acoes{
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+}
+
+@media (max-width: 360px){
+    .cabecalho-dashboard-icone{
+        display: none;
+    }
+
+    .dashboard-controles{
+        display: none;
+    }
+}

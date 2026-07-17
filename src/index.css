@@ -1,0 +1,60 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Tahoma, "MS Sans Serif", sans-serif;
+}
+
+:root{
+
+    /* Fundo */
+    --bg: #008080;
+
+    /* Janela */
+    --window: #C0C0C0;
+    --surface: #DFDFDF;
+    --surface-light: #F4F4F4;
+
+    /* Barra de título */
+    --primary: #000080;
+    --primary-light: #1084D0;
+
+    /* Botões */
+    --button: #C0C0C0;
+    --button-hover: #D6D6D6;
+
+    /* Bordas */
+    --border-dark: #000000;
+    --border-light: #FFFFFF;
+    --border-gray: #808080;
+
+    /* Texto */
+    --text: #000000;
+
+    /* Destaque */
+    --selection: #000080;
+    --selection-text: #FFFFFF;
+}
+
+body{
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+img,
+svg{
+  max-width: 100%;
+}
+
+input,
+select,
+textarea{
+  max-width: 100%;
+}
+
+button,
+a{
+  font: inherit;
+}
