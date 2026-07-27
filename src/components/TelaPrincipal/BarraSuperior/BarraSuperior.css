@@ -92,6 +92,11 @@
     flex-shrink: 0;
 }
 
+.barra-superior .btn-menu-mobile{
+    display: none;
+    flex-shrink: 0;
+}
+
 .barra-superior .btn-voltar-pdv{
     min-height: 30px;
     flex-shrink: 0;
@@ -102,6 +107,10 @@
 @media (max-width: 900px){
     .barra-superior .btn-menu-lateral{
         display: none;
+    }
+
+    .barra-superior .btn-menu-mobile{
+        display: flex;
     }
 }
 
@@ -125,6 +134,10 @@
     }
 
     .barra-superior .btn-voltar-pdv span{
+        display: none;
+    }
+
+    .barra-superior .btn-notificacoes{
         display: none;
     }
 }

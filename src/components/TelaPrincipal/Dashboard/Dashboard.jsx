@@ -1,86 +1,126 @@
 import "./Dashboard.css";
-import { Banknote, Boxes, CheckCircle2, LayoutDashboard, Package, Wallet } from "lucide-react";
+import { Banknote, Boxes, LayoutDashboard, Package, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getOpenCashRegister, getProducts, getSales } from "../../../data/inventoryStore";
 
-function carregarCaixa() {
-    try {
-        const caixaSalvo = JSON.parse(localStorage.getItem("inventory-demo-cash") || "null");
-        return caixaSalvo ?? { status: "OPEN", openedAt: "08:00" };
-    } catch {
-        return { status: "OPEN", openedAt: "08:00" };
-    }
-}
+const paymentLabels = {
+    PIX: "PIX",
+    DEBIT_CARD: "DÉBITO",
+    CREDIT_CARD: "CRÉDITO",
+    CASH: "DINHEIRO"
+};
 
-function moeda(valor) {
+const paymentClasses = {
+    PIX: "pix",
+    DEBIT_CARD: "debito",
+    CREDIT_CARD: "credito",
+    CASH: "dinheiro"
+};
+
+function moeda(valor = 0) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
 }
 
+function hora(valor) {
+    return valor
+        ? new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(new Date(valor))
+        : "--:--";
+}
+
+function carregarDados() {
+    return {
+        caixa: getOpenCashRegister(),
+        produtos: getProducts(),
+        vendas: getSales()
+    };
+}
+
 function Dashboard() {
-    const [caixa] = useState(carregarCaixa);
-    const caixaAberto = caixa.status === "OPEN";
+    const [dados, setDados] = useState(carregarDados);
+    const { caixa, produtos, vendas } = dados;
+    const caixaAberto = Boolean(caixa);
+
+    useEffect(() => {
+        function sincronizarDados() {
+            setDados(carregarDados());
+        }
+
+        window.addEventListener("storage", sincronizarDados);
+        window.addEventListener("inventory-manager:change", sincronizarDados);
+        return () => {
+            window.removeEventListener("storage", sincronizarDados);
+            window.removeEventListener("inventory-manager:change", sincronizarDados);
+        };
+    }, []);
+
+    const resumo = useMemo(() => {
+        const summary = { totalCash: 0, totalDebit: 0, totalCredit: 0, totalPix: 0, totalAmount: 0, salesCount: 0 };
+        if (!caixa) return summary;
+        vendas.filter((venda) => venda.cashRegisterId === caixa.id).forEach((venda) => {
+            if (venda.paymentMethod === "PIX") summary.totalPix += venda.total;
+            if (venda.paymentMethod === "CASH") summary.totalCash += venda.total;
+            if (venda.paymentMethod === "DEBIT_CARD") summary.totalDebit += venda.total;
+            if (venda.paymentMethod === "CREDIT_CARD") summary.totalCredit += venda.total;
+            summary.totalAmount += venda.total;
+            summary.salesCount += 1;
+        });
+        return summary;
+    }, [caixa, vendas]);
+    const vendasHoje = vendas.filter((venda) => new Date(venda.createdAt).toDateString() === new Date().toDateString());
+    const faturamentoHoje = vendasHoje.reduce((total, venda) => total + venda.total, 0);
+    const estoqueTotal = produtos.reduce((total, produto) => total + produto.stockQuantity, 0);
+    const produtosBaixos = produtos.filter((produto) => produto.status === "ACTIVE" && produto.stockQuantity <= produto.minStockQuantity).slice(0, 4);
+    const vendasRecentes = vendas.slice(0, 5);
 
     return(
         <main className="main-dashboard">
             <header className="cabecalho-dashboard">
                 <div className="cabecalho-dashboard-conteudo">
                     <span className="cabecalho-dashboard-icone"><LayoutDashboard size={25}/></span>
-                    <div><h1>Visão Geral</h1><p>Resumo do sistema de gerenciamento de estoque</p></div>
+                    <div><h1>Visão Geral</h1><p>Resumo dos dados persistidos neste navegador</p></div>
                 </div>
                 <div className="dashboard-controles" aria-hidden="true"><span>_</span><span>□</span><span>×</span></div>
             </header>
 
             <div className="cards">
                 <div className="produtos-cadastrados">
-                    <div className="card-icone">
-                        <Package size={28}/>
-                    </div>
-
+                    <div className="card-icone"><Package size={28}/></div>
                     <div className="card-informacoes">
                         <p>Produtos cadastrados</p>
-                        <span className="quantidade-produtos">10</span>
+                        <span className="quantidade-produtos">{produtos.length}</span>
                         <div className="status-produtos">
-                            <span className="produtos-ativos">Ativos: 112</span>
+                            <span className="produtos-ativos">Ativos: {produtos.filter((produto) => produto.status === "ACTIVE").length}</span>
                             <span aria-hidden="true">|</span>
-                            <span className="produtos-inativos">Inativos: 16</span>
+                            <span className="produtos-inativos">Inativos: {produtos.filter((produto) => produto.status === "INACTIVE").length}</span>
                         </div>
                     </div>
                 </div>
 
                 <div className="vendas-hoje">
-                    <div className="card-icone">
-                        <Banknote size={28}/>
-                    </div>
-
+                    <div className="card-icone"><Banknote size={28}/></div>
                     <div className="card-informacoes">
                         <span>Vendas hoje</span>
-                        <span className="valor-vendas">R$ 0,00</span>
-                        <span>5 vendas realizadas</span>
+                        <span className="valor-vendas">{moeda(faturamentoHoje)}</span>
+                        <span>{vendasHoje.length} venda(s) realizada(s)</span>
                     </div>
-                </div>  
+                </div>
 
                 <div className="estoque-total">
-                    <div className="card-icone">
-                        <Boxes size={28}/>
-                    </div>
-
+                    <div className="card-icone"><Boxes size={28}/></div>
                     <div className="card-informacoes">
                         <span>Estoque total</span>
-                        <span className="quantidade-estoque">1.240</span>
+                        <span className="quantidade-estoque">{estoqueTotal}</span>
                         <span>Itens em estoque</span>
                     </div>
                 </div>
 
                 <div className={`caixa-aberto ${caixaAberto ? "" : "caixa-encerrado"}`}>
-                    <div className="card-icone">
-                        <Wallet size={28}/>
-                    </div>
-
+                    <div className="card-icone"><Wallet size={28}/></div>
                     <div className="card-informacoes">
-                        <span>Caixa {caixaAberto ? "aberto" : "fechado"}</span>
-                        <span>{caixaAberto ? `Desde ${caixa.openedAt}` : `Fechado às ${caixa.closedAtLabel}`}</span>
+                        <span>Caixa {caixaAberto ? `#${caixa.id} aberto` : "fechado"}</span>
+                        <span>{caixaAberto ? `Desde ${hora(caixa.openedAt)}` : "PDV bloqueado"}</span>
                     </div>
-
                     <span className={`status-caixa ${caixaAberto ? "aberto" : "fechado"}`}>{caixaAberto ? "Aberto" : "Fechado"}</span>
                 </div>
             </div>
@@ -88,131 +128,50 @@ function Dashboard() {
             <section className="dashboard-detalhes">
                 <article className="painel-dashboard estoque-baixo">
                     <h2>Produtos com estoque baixo</h2>
-
                     <ul className="lista-estoque-baixo">
-                        <li>
-                            <div className="produto-imagem" aria-hidden="true"><Package size={25}/></div>
-                            <div className="produto-dados">
-                                <strong>Café tradicional</strong>
-                                <span>Estoque atual: 5</span>
-                            </div>
-                            <span className="estoque-minimo">Mínimo: 10</span>
-                        </li>
-                        <li>
-                            <div className="produto-imagem" aria-hidden="true"><Package size={25}/></div>
-                            <div className="produto-dados">
-                                <strong>Açúcar refinado</strong>
-                                <span>Estoque atual: 3</span>
-                            </div>
-                            <span className="estoque-minimo">Mínimo: 8</span>
-                        </li>
-                        <li>
-                            <div className="produto-imagem" aria-hidden="true"><Package size={25}/></div>
-                            <div className="produto-dados">
-                                <strong>Leite integral</strong>
-                                <span>Estoque atual: 4</span>
-                            </div>
-                            <span className="estoque-minimo">Mínimo: 12</span>
-                        </li>
+                        {produtosBaixos.map((produto) => (
+                            <li key={produto.id}>
+                                <div className="produto-imagem" aria-hidden="true"><Package size={25}/></div>
+                                <div className="produto-dados"><strong>{produto.name}</strong><span>Estoque atual: {produto.stockQuantity}</span></div>
+                                <span className="estoque-minimo">Mínimo: {produto.minStockQuantity}</span>
+                            </li>
+                        ))}
+                        {!produtosBaixos.length && <li><div className="produto-dados"><strong>Estoque em dia</strong><span>Nenhum produto ativo abaixo do mínimo.</span></div></li>}
                     </ul>
                 </article>
 
                 <article className="painel-dashboard vendas-recentes">
-                    <div className="painel-titulo">
-                        <h2>Vendas recentes</h2>
-                        <Link to="/vendas">Ver todas</Link>
-                    </div>
-
+                    <div className="painel-titulo"><h2>Vendas recentes</h2><Link to="/vendas">Ver todas</Link></div>
                     <div className="tabela-container">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Data</th>
-                                    <th>Itens</th>
-                                    <th>Total</th>
-                                    <th>Pagamento</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>ID</th><th>Caixa</th><th>Data</th><th>Itens</th><th>Total</th><th>Pagamento</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td>#105</td>
-                                    <td>17/07/2026</td>
-                                    <td>3</td>
-                                    <td>R$ 84,90</td>
-                                    <td><span className="pagamento pix">PIX</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#104</td>
-                                    <td>17/07/2026</td>
-                                    <td>5</td>
-                                    <td>R$ 126,50</td>
-                                    <td><span className="pagamento debito">DÉBITO</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#103</td>
-                                    <td>17/07/2026</td>
-                                    <td>2</td>
-                                    <td>R$ 47,80</td>
-                                    <td><span className="pagamento credito">CRÉDITO</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#102</td>
-                                    <td>17/07/2026</td>
-                                    <td>1</td>
-                                    <td>R$ 18,00</td>
-                                    <td><span className="pagamento pix">PIX</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#101</td>
-                                    <td>17/07/2026</td>
-                                    <td>4</td>
-                                    <td>R$ 95,40</td>
-                                    <td><span className="pagamento credito">CRÉDITO</span></td>
-                                </tr>
+                                {vendasRecentes.map((venda) => (
+                                    <tr key={venda.id}>
+                                        <td>#{venda.id}</td>
+                                        <td>#{venda.cashRegisterId}</td>
+                                        <td>{new Date(venda.createdAt).toLocaleDateString("pt-BR")}</td>
+                                        <td>{venda.items.reduce((total, item) => total + item.quantity, 0)}</td>
+                                        <td>{moeda(venda.total)}</td>
+                                        <td><span className={`pagamento ${paymentClasses[venda.paymentMethod]}`}>{paymentLabels[venda.paymentMethod]}</span></td>
+                                    </tr>
+                                ))}
+                                {!vendasRecentes.length && <tr><td colSpan="6">Nenhuma venda registrada.</td></tr>}
                             </tbody>
                         </table>
                     </div>
                 </article>
 
                 <article className="painel-dashboard resumo-caixa">
-                    <h2>Resumo do caixa (Hoje)</h2>
-
+                    <h2>Resumo do caixa atual</h2>
                     <dl>
-                        <div>
-                            <dt>Vendas em dinheiro</dt>
-                            <dd className="valor-dinheiro">R$ 320,00</dd>
-                        </div>
-                        <div>
-                            <dt>Vendas no cartão de débito</dt>
-                            <dd className="valor-debito">R$ 486,50</dd>
-                        </div>
-                        <div>
-                            <dt>Vendas no cartão de crédito</dt>
-                            <dd className="valor-credito">R$ 742,90</dd>
-                        </div>
-                        <div>
-                            <dt>Vendas via PIX</dt>
-                            <dd className="valor-pix">R$ 615,80</dd>
-                        </div>
-                        <div className="total-vendas">
-                            <dt>Total de vendas</dt>
-                            <dd>R$ 2.165,20</dd>
-                        </div>
+                        <div><dt>Vendas em dinheiro</dt><dd className="valor-dinheiro">{moeda(resumo.totalCash)}</dd></div>
+                        <div><dt>Vendas no cartão de débito</dt><dd className="valor-debito">{moeda(resumo.totalDebit)}</dd></div>
+                        <div><dt>Vendas no cartão de crédito</dt><dd className="valor-credito">{moeda(resumo.totalCredit)}</dd></div>
+                        <div><dt>Vendas via PIX</dt><dd className="valor-pix">{moeda(resumo.totalPix)}</dd></div>
+                        <div className="total-vendas"><dt>Total de vendas</dt><dd>{moeda(resumo.totalAmount)}</dd></div>
                     </dl>
-
-                    {!caixaAberto && (
-                        <div className="caixa-fechado-info">
-                            <CheckCircle2 size={20}/>
-                            <span>Caixa fechado às {caixa.closedAtLabel}</span>
-                            <strong>{moeda(caixa.countedCash)}</strong>
-                        </div>
-                    )}
-
-                    <Link to="/caixa" className="btn-fechar-caixa">
-                        <Wallet size={18}/>
-                        <span>Ir para o Caixa</span>
-                    </Link>
+                    <Link to="/caixa" className="btn-fechar-caixa"><Wallet size={18}/><span>{caixaAberto ? "Gerenciar Caixa" : "Abrir Caixa"}</span></Link>
                 </article>
             </section>
         </main>

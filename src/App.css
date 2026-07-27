@@ -16,6 +16,10 @@
   overflow-x: hidden;
 }
 
+.menu-mobile-overlay {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .app-layout {
     display: block;
@@ -23,5 +27,24 @@
 
   .tela-principal {
     width: 100%;
+  }
+
+  .menu-mobile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: block;
+    padding: 0;
+    background: rgb(17 17 17 / 65%);
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 180ms ease;
+  }
+
+  .menu-mobile-overlay.aberto {
+    opacity: 1;
+    pointer-events: auto;
   }
 }

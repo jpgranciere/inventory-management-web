@@ -13,18 +13,8 @@ import {
     Trash2,
     X
 } from "lucide-react";
-import { useRef, useState } from "react";
-
-const produtosDisponiveis = [
-    { id: 1, name: "Teclado Mecânico", sku: "ELE-001", category: "Eletrônicos", price: 189.90, stock: 18 },
-    { id: 2, name: "Mouse Óptico", sku: "ELE-002", category: "Eletrônicos", price: 49.90, stock: 8 },
-    { id: 3, name: "Café Tradicional", sku: "ALI-014", category: "Alimentos", price: 18.50, stock: 32 },
-    { id: 4, name: "Água Mineral", sku: "BEB-021", category: "Bebidas", price: 3.50, stock: 6 },
-    { id: 5, name: "Detergente Neutro", sku: "LIM-008", category: "Limpeza", price: 4.75, stock: 25 },
-    { id: 7, name: "Cabo USB-C", sku: "ELE-024", category: "Eletrônicos", price: 29.90, stock: 14 },
-    { id: 8, name: "Refrigerante Cola", sku: "BEB-030", category: "Bebidas", price: 8.90, stock: 20 },
-    { id: 9, name: "Biscoito Integral", sku: "ALI-027", category: "Alimentos", price: 6.80, stock: 16 }
-];
+import { useEffect, useRef, useState } from "react";
+import { findProductByCode, getOpenCashRegister, registerSale } from "../../../data/inventoryStore";
 
 const pagamentos = [
     { value: "PIX", label: "PIX", icon: QrCode },
@@ -39,14 +29,7 @@ function moeda(valor) {
 
 function PDV() {
     const leitorRef = useRef(null);
-    const [caixaAberto] = useState(() => {
-        try {
-            const caixa = JSON.parse(localStorage.getItem("inventory-demo-cash") || "null");
-            return !caixa || caixa.status === "OPEN";
-        } catch {
-            return true;
-        }
-    });
+    const [caixa, setCaixa] = useState(getOpenCashRegister);
     const [codigoBarras, setCodigoBarras] = useState("");
     const [carrinho, setCarrinho] = useState([]);
     const [pagamento, setPagamento] = useState("PIX");
@@ -54,11 +37,25 @@ function PDV() {
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState(null);
     const [ultimoProduto, setUltimoProduto] = useState(null);
+    const caixaAberto = Boolean(caixa);
 
     const total = carrinho.reduce((soma, item) => soma + item.price * item.quantity, 0);
     const quantidadeItens = carrinho.reduce((soma, item) => soma + item.quantity, 0);
     const recebido = pagamento === "CASH" ? Number(valorRecebido.replace(",", ".")) || 0 : total;
     const troco = Math.max(0, recebido - total);
+
+    useEffect(() => {
+        function sincronizarCaixa() {
+            setCaixa(getOpenCashRegister());
+        }
+
+        window.addEventListener("storage", sincronizarCaixa);
+        window.addEventListener("inventory-manager:change", sincronizarCaixa);
+        return () => {
+            window.removeEventListener("storage", sincronizarCaixa);
+            window.removeEventListener("inventory-manager:change", sincronizarCaixa);
+        };
+    }, []);
 
     function adicionarProduto(produto) {
         setErro("");
@@ -84,12 +81,19 @@ function PDV() {
             return;
         }
 
-        const sku = codigoBarras.trim().toUpperCase();
-        if (!sku) return;
+        const codigo = codigoBarras.trim().toUpperCase();
+        if (!codigo) return;
 
-        const produto = produtosDisponiveis.find((item) => item.sku.toUpperCase() === sku);
+        const produtoEncontrado = findProductByCode(codigo);
+        const produto = produtoEncontrado ? { ...produtoEncontrado, stock: produtoEncontrado.stockQuantity } : null;
         if (!produto) {
-            setErro(`Produto com SKU “${sku}” não encontrado.`);
+            setErro(`Produto com SKU ou GTIN “${codigo}” não encontrado.`);
+            setUltimoProduto(null);
+            setCodigoBarras("");
+            return;
+        }
+        if (produto.status !== "ACTIVE") {
+            setErro(`${produto.name} está inativo e não pode ser vendido.`);
             setUltimoProduto(null);
             setCodigoBarras("");
             return;
@@ -145,26 +149,18 @@ function PDV() {
             return;
         }
 
-        const venda = {
-            id: Date.now(),
-            createdAt: new Date().toISOString(),
-            total,
-            items: carrinho.map((item) => ({
-                productId: item.id,
-                productName: item.name,
-                quantity: item.quantity,
-                unitPrice: item.price,
-                subTotal: item.price * item.quantity
-            })),
-            paymentMethod: pagamento,
-            amountPaid: recebido,
-            changeAmount: troco
-        };
-
-        const vendasSalvas = JSON.parse(localStorage.getItem("inventory-demo-sales") || "[]");
-        localStorage.setItem("inventory-demo-sales", JSON.stringify([venda, ...vendasSalvas]));
-        setSucesso(venda);
-        cancelarVenda();
+        try {
+            const venda = registerSale({
+                items: carrinho.map((item) => ({ productId: item.id, quantity: item.quantity })),
+                paymentMethod: pagamento,
+                amountPaid: recebido
+            });
+            setSucesso(venda);
+            cancelarVenda();
+        } catch (error) {
+            setCaixa(getOpenCashRegister());
+            setErro(error.message);
+        }
     }
 
     return (
@@ -175,7 +171,7 @@ function PDV() {
                     <a className="pdv-nova-guia" href="/visao-geral" target="_blank" rel="noopener noreferrer" title="Abrir a Visão Geral sem fechar este PDV">
                         <ExternalLink size={17}/><span>Abrir sistema em nova guia</span>
                     </a>
-                    <div className={`pdv-caixa-status ${caixaAberto ? "aberto" : "fechado"}`}><i/> Caixa {caixaAberto ? "aberto" : "fechado"} <strong>#001</strong></div>
+                    <div className={`pdv-caixa-status ${caixaAberto ? "aberto" : "fechado"}`}><i/> Caixa {caixaAberto ? "aberto" : "fechado"} {caixa && <strong>#{caixa.id}</strong>}</div>
                 </div>
             </header>
 
@@ -188,7 +184,7 @@ function PDV() {
                     <div className="pdv-leitor-area">
                         <span className="pdv-leitor-icone"><ScanBarcode size={72}/></span>
                         <h2>Bipe o código de barras do produto</h2>
-                        <p>O leitor preencherá o SKU e enviará automaticamente. Para testar, digite um SKU e pressione Enter.</p>
+                        <p>O leitor aceita SKU ou GTIN. Para testar, digite um dos códigos e pressione Enter.</p>
                         <form className="pdv-leitor-form" onSubmit={biparProduto}>
                             <ScanBarcode size={25}/>
                             <input
@@ -196,14 +192,14 @@ function PDV() {
                                 value={codigoBarras}
                                 onChange={(evento) => { setCodigoBarras(evento.target.value.toUpperCase()); setErro(""); }}
                                 placeholder="AGUARDANDO LEITURA..."
-                                aria-label="Código de barras ou SKU"
+                                aria-label="SKU ou GTIN"
                                 autoComplete="off"
                                 autoFocus
                                 disabled={!caixaAberto}
                             />
                             <button type="submit" disabled={!caixaAberto || !codigoBarras.trim()}><CornerDownLeft size={18}/> Adicionar</button>
                         </form>
-                        <small className="pdv-leitor-exemplos">SKUs para demonstração: ELE-001, ELE-002, ALI-014, BEB-021, LIM-008</small>
+                        <small className="pdv-leitor-exemplos">Exemplos: ELE-001, ELE-002 ou GTIN 7891000000035</small>
                         {ultimoProduto && (
                             <div className="pdv-ultimo-produto">
                                 <span>✓ Produto adicionado</span>
@@ -216,7 +212,10 @@ function PDV() {
                 </section>
 
                 <section className="pdv-janela pdv-carrinho">
-                    <div className="pdv-titulo"><strong>2. Carrinho ({quantidadeItens} item(ns))</strong><span>_ □ ×</span></div>
+                    <div className="pdv-titulo">
+                        <strong>2. Carrinho ({quantidadeItens} {quantidadeItens === 1 ? "item" : "itens"})</strong>
+                        <span>_ □ ×</span>
+                    </div>
                     <div className="pdv-itens">
                         {carrinho.map((item) => (
                             <article key={item.id}>
@@ -247,14 +246,16 @@ function PDV() {
                         )}
                     </div>
 
-                    <div className="pdv-totais">
-                        <div><span>Subtotal</span><strong>{moeda(total)}</strong></div>
-                        {pagamento === "CASH" && <div><span>Troco</span><strong className="pdv-troco">{moeda(troco)}</strong></div>}
-                        <div className="pdv-total"><span>TOTAL</span><strong>{moeda(total)}</strong></div>
-                    </div>
-                    <div className="pdv-acoes">
-                        <button className="pdv-button cancelar" type="button" onClick={cancelarVenda} disabled={!carrinho.length}><X size={17}/> Cancelar</button>
-                        <button className="pdv-button finalizar" type="button" onClick={finalizarVenda} disabled={!caixaAberto}><CheckCircle2 size={19}/> {caixaAberto ? "Finalizar venda" : "Caixa fechado"}</button>
+                    <div className="pdv-resumo-final">
+                        <div className="pdv-totais">
+                            <div><span>Subtotal</span><strong>{moeda(total)}</strong></div>
+                            {pagamento === "CASH" && <div><span>Troco</span><strong className="pdv-troco">{moeda(troco)}</strong></div>}
+                            <div className="pdv-total"><span>TOTAL</span><strong>{moeda(total)}</strong></div>
+                        </div>
+                        <div className="pdv-acoes">
+                            <button className="pdv-button cancelar" type="button" onClick={cancelarVenda} disabled={!carrinho.length}><X size={17}/> Cancelar</button>
+                            <button className="pdv-button finalizar" type="button" onClick={finalizarVenda} disabled={!caixaAberto}><CheckCircle2 size={19}/> {caixaAberto ? "Finalizar venda" : "Caixa fechado"}</button>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -265,7 +266,7 @@ function PDV() {
                         <div className="pdv-titulo"><strong id="pdv-sucesso-titulo">Venda concluída</strong><button type="button" onClick={() => setSucesso(null)}><X size={16}/></button></div>
                         <CheckCircle2 size={58}/>
                         <h2>Venda registrada com sucesso!</h2>
-                        <p>Código demonstrativo: <strong>#{String(sucesso.id).slice(-6)}</strong></p>
+                        <p>Venda: <strong>#{String(sucesso.id).padStart(4, "0")}</strong> · Caixa <strong>#{sucesso.cashRegisterId}</strong></p>
                         <p>Total: <strong>{moeda(sucesso.total)}</strong></p>
                         {sucesso.changeAmount > 0 && <p className="pdv-troco-destaque">Troco: <strong>{moeda(sucesso.changeAmount)}</strong></p>}
                         <button className="pdv-button finalizar" type="button" onClick={() => setSucesso(null)}>Nova venda</button>

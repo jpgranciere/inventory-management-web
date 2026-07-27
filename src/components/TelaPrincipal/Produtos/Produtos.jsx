@@ -2,8 +2,6 @@ import "./Produtos.css";
 import {
     AlertTriangle,
     Boxes,
-    ChevronLeft,
-    ChevronRight,
     CheckCircle2,
     PackageSearch,
     Pencil,
@@ -14,7 +12,8 @@ import {
     Search,
     X
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getProducts, saveProduct, toggleProductStatus } from "../../../data/inventoryStore";
 
 const categorias = [
     { valor: "ELETRONICOS", rotulo: "Eletrônicos" },
@@ -24,19 +23,11 @@ const categorias = [
     { valor: "OUTROS", rotulo: "Outros" }
 ];
 
-const produtosIniciais = [
-    { id: 1, name: "Teclado Mecânico", description: "Teclado USB ABNT2", sku: "ELE-001", category: "ELETRONICOS", stockQuantity: 18, minStockQuantity: 10, status: "ACTIVE", price: 189.90 },
-    { id: 2, name: "Mouse Óptico", description: "Mouse USB 1200 DPI", sku: "ELE-002", category: "ELETRONICOS", stockQuantity: 8, minStockQuantity: 10, status: "ACTIVE", price: 49.90 },
-    { id: 3, name: "Café Tradicional", description: "Pacote de café 500 g", sku: "ALI-014", category: "ALIMENTOS", stockQuantity: 32, minStockQuantity: 15, status: "ACTIVE", price: 18.50 },
-    { id: 4, name: "Água Mineral", description: "Garrafa sem gás 500 ml", sku: "BEB-021", category: "BEBIDAS", stockQuantity: 6, minStockQuantity: 20, status: "ACTIVE", price: 3.50 },
-    { id: 5, name: "Detergente Neutro", description: "Frasco de 500 ml", sku: "LIM-008", category: "LIMPEZA", stockQuantity: 25, minStockQuantity: 10, status: "ACTIVE", price: 4.75 },
-    { id: 6, name: "Cabo HDMI", description: "Cabo HDMI 2.0 com 2 metros", sku: "ELE-019", category: "ELETRONICOS", stockQuantity: 0, minStockQuantity: 10, status: "INACTIVE", price: 34.90 }
-];
-
 const formularioVazio = {
     name: "",
     description: "",
     sku: "",
+    gtin: "",
     category: "ELETRONICOS",
     minStockQuantity: 10,
     price: ""
@@ -54,7 +45,7 @@ function rotuloCategoria(categoria) {
 }
 
 function Produtos() {
-    const [produtos, setProdutos] = useState(produtosIniciais);
+    const [produtos, setProdutos] = useState(getProducts);
     const [busca, setBusca] = useState("");
     const [categoria, setCategoria] = useState("TODAS");
     const [status, setStatus] = useState("TODOS");
@@ -63,7 +54,21 @@ function Produtos() {
     const [produtoEditando, setProdutoEditando] = useState(null);
     const [formulario, setFormulario] = useState(formularioVazio);
     const [confirmacao, setConfirmacao] = useState(null);
+    const [erroFormulario, setErroFormulario] = useState("");
     const itensPorPagina = 5;
+
+    useEffect(() => {
+        function sincronizarProdutos() {
+            setProdutos(getProducts());
+        }
+
+        window.addEventListener("storage", sincronizarProdutos);
+        window.addEventListener("inventory-manager:change", sincronizarProdutos);
+        return () => {
+            window.removeEventListener("storage", sincronizarProdutos);
+            window.removeEventListener("inventory-manager:change", sincronizarProdutos);
+        };
+    }, []);
 
     const produtosFiltrados = useMemo(() => {
         const termo = busca.trim().toLocaleLowerCase("pt-BR");
@@ -99,6 +104,7 @@ function Produtos() {
     function abrirCadastro() {
         setProdutoEditando(null);
         setFormulario(formularioVazio);
+        setErroFormulario("");
         setModalAberto(true);
     }
 
@@ -108,45 +114,37 @@ function Produtos() {
             name: produto.name,
             description: produto.description,
             sku: produto.sku,
+            gtin: produto.gtin || "",
             category: produto.category,
             minStockQuantity: produto.minStockQuantity,
             price: String(produto.price).replace(".", ",")
         });
+        setErroFormulario("");
         setModalAberto(true);
     }
 
     function fecharModal() {
         setModalAberto(false);
         setProdutoEditando(null);
+        setErroFormulario("");
     }
 
     function salvarProduto(evento) {
         evento.preventDefault();
         const preco = Number(String(formulario.price).replace(",", "."));
 
-        if (produtoEditando) {
-            setProdutos((lista) => lista.map((produto) => produto.id === produtoEditando.id
-                ? { ...produto, ...formulario, minStockQuantity: Number(formulario.minStockQuantity), price: preco }
-                : produto));
-        } else {
-            setProdutos((lista) => [{
-                id: Math.max(0, ...lista.map((produto) => produto.id)) + 1,
-                ...formulario,
-                minStockQuantity: Number(formulario.minStockQuantity),
-                stockQuantity: 0,
-                status: "ACTIVE",
-                price: preco
-            }, ...lista]);
+        try {
+            saveProduct({ ...formulario, price: preco }, produtoEditando?.id || null);
+            setProdutos(getProducts());
+            fecharModal();
+            setPagina(1);
+        } catch (error) {
+            setErroFormulario(error.message);
         }
-
-        fecharModal();
-        setPagina(1);
     }
 
     function alternarStatus() {
-        setProdutos((lista) => lista.map((produto) => produto.id === confirmacao.id
-            ? { ...produto, status: produto.status === "ACTIVE" ? "INACTIVE" : "ACTIVE" }
-            : produto));
+        setProdutos(toggleProductStatus(confirmacao.id));
         setConfirmacao(null);
     }
 
@@ -299,11 +297,11 @@ function Produtos() {
                     <span>Exibindo {produtosDaPagina.length} de {produtosFiltrados.length} registro(s)</span>
                     <div>
                         <button type="button" onClick={() => setPagina((valor) => Math.max(1, valor - 1))} disabled={paginaAtual === 1} aria-label="Página anterior">
-                            <ChevronLeft size={16}/>
+                            <span className="paginacao-seta" aria-hidden="true">←</span>
                         </button>
                         <strong>Página {paginaAtual} de {totalPaginas}</strong>
                         <button type="button" onClick={() => setPagina((valor) => Math.min(totalPaginas, valor + 1))} disabled={paginaAtual === totalPaginas} aria-label="Próxima página">
-                            <ChevronRight size={16}/>
+                            <span className="paginacao-seta" aria-hidden="true">→</span>
                         </button>
                     </div>
                 </footer>
@@ -333,6 +331,10 @@ function Produtos() {
                                         <input required value={formulario.sku} onChange={(evento) => setFormulario({ ...formulario, sku: evento.target.value.toUpperCase() })}/>
                                     </label>
                                     <label>
+                                        <span>GTIN / código de barras</span>
+                                        <input inputMode="numeric" maxLength="14" value={formulario.gtin} onChange={(evento) => setFormulario({ ...formulario, gtin: evento.target.value.replace(/\D/g, "") })}/>
+                                    </label>
+                                    <label>
                                         <span>Categoria *</span>
                                         <select value={formulario.category} onChange={(evento) => setFormulario({ ...formulario, category: evento.target.value })}>
                                             {categorias.map((item) => <option key={item.valor} value={item.valor}>{item.rotulo}</option>)}
@@ -349,6 +351,7 @@ function Produtos() {
                                     </label>
                                 </div>
                             </fieldset>
+                            {erroFormulario && <p className="form-erro" role="alert"><AlertTriangle size={16}/> {erroFormulario}</p>}
                             <p className="form-aviso">O estoque inicial é zero. Entradas e saídas são registradas em Movimentações.</p>
                             <div className="modal-botoes">
                                 <button className="win98-button" type="button" onClick={fecharModal}><X size={16}/> Cancelar</button>

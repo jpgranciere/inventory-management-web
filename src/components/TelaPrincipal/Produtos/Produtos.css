@@ -319,6 +319,7 @@
 .form-campo-largo { grid-column: 1 / -1; }
 .produto-modal textarea { resize: vertical; }
 .produto-modal label small { color: #555; font-size: 11px; font-weight: 400; }
+.form-erro { display: flex; align-items: center; gap: 7px; margin: 10px 12px 0; padding: 7px 9px; background: #ffd9d9; color: #800000; border: 2px solid #800000; font-size: 12px; font-weight: 800; }
 
 .form-aviso {
     margin-top: 10px;

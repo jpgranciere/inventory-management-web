@@ -413,6 +413,11 @@
     background: #000080;
 }
 
+.pagamento.dinheiro{
+    background-color: #606000;
+    color: #fff;
+}
+
 .resumo-caixa dl{
     display: flex;
     flex: 1;
@@ -461,7 +466,9 @@
 }
 
 .btn-fechar-caixa{
-    width: 100%;
+    width: auto;
+    align-self: stretch;
+    box-sizing: border-box;
     margin-top: 12px;
     padding: 9px 10px;
     display: flex;

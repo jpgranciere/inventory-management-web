@@ -28,6 +28,7 @@
 
 .caixa-mensagem { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 15px; padding: 8px 10px; background: #d9ffd9; color: #006000; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 2px 2px 0 #000; font-weight: 800; }
 .caixa-mensagem button { width: 24px; height: 22px; display: grid; place-items: center; padding: 0; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; }
+.caixa-mensagem-erro { background: #ffd9d9; color: #800000; }
 
 .caixa-status-painel { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 13px; margin-top: 16px; padding: 15px; background: #c0c0c0; border: 3px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 4px 4px 0 #000; }
 .caixa-status-painel.aberto { border-left: 8px solid #008000; }
@@ -57,7 +58,7 @@
 .caixa-operacao { display: flex; flex-direction: column; }
 .caixa-historico { margin-top: 14px; }
 .caixa-historico-tabela { overflow-x: auto; background: #fff; border: 2px solid; border-color: #404040 #fff #fff #404040; }
-.caixa-historico table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 12px; }
+.caixa-historico table { width: 100%; min-width: 1050px; border-collapse: collapse; font-size: 12px; }
 .caixa-historico th { padding: 7px 8px; background: #000080; color: #fff; border-right: 1px solid #fff; text-align: left; white-space: nowrap; }
 .caixa-historico td { padding: 8px; border-right: 1px solid #c0c0c0; border-bottom: 1px solid #808080; white-space: nowrap; }
 .caixa-historico tbody tr:nth-child(even) { background: #ededed; }
@@ -66,6 +67,7 @@
 .caixa-historico-status { display: inline-block; padding: 3px 6px; border: 1px solid #000; font-size: 10px; font-weight: 900; }
 .caixa-historico-status.conferido { background: #d9ffd9; color: #006000; }
 .caixa-historico-status.divergente { background: #ffd9d9; color: #900000; }
+.caixa-historico-status.fechado { background: #e0e0e0; color: #333; }
 .caixa-historico-vazio { height: 70px; color: #555; text-align: center; }
 .caixa-aviso { display: flex; align-items: center; gap: 10px; padding: 10px; background: #ffffc7; border: 2px solid #808000; font-size: 12px; font-weight: 700; }
 .caixa-aviso svg { flex-shrink: 0; color: #a07000; }
