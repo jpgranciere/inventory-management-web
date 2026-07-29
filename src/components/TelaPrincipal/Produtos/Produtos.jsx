@@ -1,9 +1,10 @@
 import "./Produtos.css";
 import {
     AlertTriangle,
-    Boxes,
-    CheckCircle2,
-    PackageSearch,
+    Copy,
+    PackageCheck,
+    PackageMinus,
+    PackageOpen,
     Pencil,
     Plus,
     Power,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { getProducts, saveProduct, toggleProductStatus } from "../../../data/inventoryStore";
+import { converterCampoMonetario, formatarCampoMonetario, formatarValorParaCampo } from "../../../utils/moneyInput";
 
 const categorias = [
     { valor: "ELETRONICOS", rotulo: "Eletrônicos" },
@@ -30,7 +32,7 @@ const formularioVazio = {
     gtin: "",
     category: "ELETRONICOS",
     minStockQuantity: 10,
-    price: ""
+    price: "0,00"
 };
 
 function formatarMoeda(valor) {
@@ -55,7 +57,8 @@ function Produtos() {
     const [formulario, setFormulario] = useState(formularioVazio);
     const [confirmacao, setConfirmacao] = useState(null);
     const [erroFormulario, setErroFormulario] = useState("");
-    const itensPorPagina = 5;
+    const [codigoCopiado, setCodigoCopiado] = useState(null);
+    const itensPorPagina = 10;
 
     useEffect(() => {
         function sincronizarProdutos() {
@@ -74,7 +77,8 @@ function Produtos() {
         const termo = busca.trim().toLocaleLowerCase("pt-BR");
 
         return produtos.filter((produto) => {
-            const correspondeBusca = !termo || [produto.name, produto.sku, produto.description]
+            const correspondeBusca = !termo || [produto.name, produto.sku, produto.gtin, produto.description]
+                .filter(Boolean)
                 .some((campo) => campo.toLocaleLowerCase("pt-BR").includes(termo));
             const correspondeCategoria = categoria === "TODAS" || produto.category === categoria;
             const correspondeStatus = status === "TODOS" || produto.status === status;
@@ -117,7 +121,7 @@ function Produtos() {
             gtin: produto.gtin || "",
             category: produto.category,
             minStockQuantity: produto.minStockQuantity,
-            price: String(produto.price).replace(".", ",")
+            price: formatarValorParaCampo(produto.price)
         });
         setErroFormulario("");
         setModalAberto(true);
@@ -131,7 +135,7 @@ function Produtos() {
 
     function salvarProduto(evento) {
         evento.preventDefault();
-        const preco = Number(String(formulario.price).replace(",", "."));
+        const preco = converterCampoMonetario(formulario.price);
 
         try {
             saveProduct({ ...formulario, price: preco }, produtoEditando?.id || null);
@@ -155,11 +159,38 @@ function Produtos() {
         setPagina(1);
     }
 
+    async function copiarCodigoBarras(produto) {
+        const codigo = String(produto.gtin || "");
+        if (!codigo) return;
+
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(codigo);
+            } else {
+                const campoTemporario = document.createElement("textarea");
+                campoTemporario.value = codigo;
+                campoTemporario.style.position = "fixed";
+                campoTemporario.style.opacity = "0";
+                document.body.appendChild(campoTemporario);
+                campoTemporario.select();
+                document.execCommand("copy");
+                campoTemporario.remove();
+            }
+
+            setCodigoCopiado(produto.id);
+            window.setTimeout(() => {
+                setCodigoCopiado((idAtual) => idAtual === produto.id ? null : idAtual);
+            }, 1800);
+        } catch {
+            setCodigoCopiado(null);
+        }
+    }
+
     return (
         <main className="produtos-page">
             <header className="produtos-cabecalho">
                 <div>
-                    <span className="produtos-cabecalho-icone" aria-hidden="true"><PackageSearch size={27} strokeWidth={2.5}/></span>
+                    <span className="produtos-cabecalho-icone" aria-hidden="true"><PackageOpen size={27} strokeWidth={2.3}/></span>
                     <div>
                         <h1>Produtos</h1>
                         <p>Cadastro e consulta do catálogo de produtos</p>
@@ -173,15 +204,15 @@ function Produtos() {
 
             <section className="produtos-resumo" aria-label="Resumo dos produtos">
                 <div>
-                    <span className="resumo-icone azul"><Boxes size={24}/></span>
+                    <span className="resumo-icone azul" aria-hidden="true"><PackageOpen size={25} strokeWidth={2.4}/></span>
                     <p><strong>{resumo.total}</strong><span>Produtos cadastrados</span></p>
                 </div>
                 <div>
-                    <span className="resumo-icone verde"><CheckCircle2 size={24}/></span>
+                    <span className="resumo-icone verde" aria-hidden="true"><PackageCheck size={25} strokeWidth={2.4}/></span>
                     <p><strong>{resumo.ativos}</strong><span>Produtos ativos</span></p>
                 </div>
                 <div>
-                    <span className="resumo-icone amarelo"><AlertTriangle size={24}/></span>
+                    <span className="resumo-icone amarelo" aria-hidden="true"><PackageMinus size={25} strokeWidth={2.4}/></span>
                     <p><strong>{resumo.estoqueBaixo}</strong><span>Com estoque baixo</span></p>
                 </div>
             </section>
@@ -201,7 +232,7 @@ function Produtos() {
                                 type="search"
                                 value={busca}
                                 onChange={(evento) => atualizarFiltro(setBusca, evento.target.value)}
-                                placeholder="Nome, SKU ou descrição..."
+                                placeholder="Nome, SKU, código de barras..."
                             />
                         </div>
                     </label>
@@ -236,6 +267,7 @@ function Produtos() {
                                 <th>ID</th>
                                 <th>Produto</th>
                                 <th>SKU</th>
+                                <th>Cód. de barras</th>
                                 <th>Categoria</th>
                                 <th>Preço</th>
                                 <th>Estoque</th>
@@ -254,6 +286,21 @@ function Produtos() {
                                             <span>{produto.description}</span>
                                         </td>
                                         <td><code>{produto.sku}</code></td>
+                                        <td className="produto-gtin">
+                                            <div className="produto-gtin-conteudo">
+                                                <code title={produto.gtin || "Não informado"}>{produto.gtin || "—"}</code>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => copiarCodigoBarras(produto)}
+                                                    disabled={!produto.gtin}
+                                                    title={produto.gtin ? `Copiar código ${produto.gtin}` : "Código de barras não informado"}
+                                                    aria-label={produto.gtin ? `Copiar código de barras de ${produto.name}` : `Código de barras de ${produto.name} não informado`}
+                                                >
+                                                    <Copy size={12} aria-hidden="true"/>
+                                                    <span>{codigoCopiado === produto.id ? "COPIADO" : "COPIAR"}</span>
+                                                </button>
+                                            </div>
+                                        </td>
                                         <td>{rotuloCategoria(produto.category)}</td>
                                         <td className="produto-preco">{formatarMoeda(produto.price)}</td>
                                         <td>
@@ -287,7 +334,7 @@ function Produtos() {
                                 );
                             })}
                             {produtosDaPagina.length === 0 && (
-                                <tr><td className="sem-resultados" colSpan="8">Nenhum produto encontrado.</td></tr>
+                                <tr><td className="sem-resultados" colSpan="9">Nenhum produto encontrado.</td></tr>
                             )}
                         </tbody>
                     </table>
@@ -347,7 +394,7 @@ function Produtos() {
                                     </label>
                                     <label>
                                         <span>Preço (R$) *</span>
-                                        <input required inputMode="decimal" pattern="[0-9]+([,.][0-9]{1,2})?" placeholder="0,00" value={formulario.price} onChange={(evento) => setFormulario({ ...formulario, price: evento.target.value })}/>
+                                        <input required inputMode="numeric" placeholder="0,00" value={formulario.price} onChange={(evento) => setFormulario({ ...formulario, price: formatarCampoMonetario(evento.target.value) })}/>
                                     </label>
                                 </div>
                             </fieldset>

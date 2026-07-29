@@ -2,16 +2,22 @@ import "./Movimentacoes.css";
 import {
     AlertTriangle,
     ArrowDownToLine,
-    ArrowLeftRight,
     ArrowUpFromLine,
+    CalendarClock,
+    ListRestart,
+    ChartNoAxesColumnIncreasing,
     Eye,
+    Hash,
     History,
+    MessageSquareText,
     Minus,
+    Package,
+    PackageMinus,
+    PackagePlus,
     Plus,
     RefreshCw,
     Save,
     Search,
-    Scale,
     Square,
     X
 } from "lucide-react";
@@ -146,7 +152,7 @@ function Movimentacoes() {
         <main className="movimentacoes-page">
             <header className="mov-cabecalho">
                 <div>
-                    <span className="mov-cabecalho-icone"><ArrowLeftRight size={27}/></span>
+                    <span className="mov-cabecalho-icone"><ListRestart size={27} strokeWidth={2.3}/></span>
                     <div>
                         <h1>Movimentações de estoque</h1>
                         <p>Registre entradas, saídas e consulte o histórico</p>
@@ -160,15 +166,15 @@ function Movimentacoes() {
 
             <section className="mov-resumo" aria-label="Resumo das movimentações de hoje">
                 <button type="button" onClick={() => abrirMovimentacao("ENTRY")}>
-                    <span className="mov-resumo-icone entrada"><ArrowDownToLine size={25}/></span>
+                    <span className="mov-resumo-icone entrada" aria-hidden="true"><PackagePlus size={26} strokeWidth={2.4}/></span>
                     <span><strong>+{resumo.entradas}</strong><small>Entradas hoje</small></span>
                 </button>
                 <button type="button" onClick={() => abrirMovimentacao("EXIT")}>
-                    <span className="mov-resumo-icone saida"><ArrowUpFromLine size={25}/></span>
+                    <span className="mov-resumo-icone saida" aria-hidden="true"><PackageMinus size={26} strokeWidth={2.4}/></span>
                     <span><strong>-{resumo.saidas}</strong><small>Saídas hoje</small></span>
                 </button>
                 <div>
-                    <span className="mov-resumo-icone saldo"><Scale size={24}/></span>
+                    <span className="mov-resumo-icone saldo" aria-hidden="true"><ChartNoAxesColumnIncreasing size={25} strokeWidth={2.4}/></span>
                     <span><strong>{resumo.saldo > 0 ? "+" : ""}{resumo.saldo}</strong><small>Saldo do dia</small></span>
                 </div>
             </section>
@@ -295,16 +301,42 @@ function Movimentacoes() {
                 <div className="mov-modal-fundo" role="presentation" onMouseDown={(evento) => evento.target === evento.currentTarget && setDetalhe(null)}>
                     <section className="mov-detalhe-modal" role="dialog" aria-modal="true" aria-labelledby="mov-detalhe-titulo">
                         <div className="mov-titulo-janela">
-                            <strong id="mov-detalhe-titulo">Detalhes da movimentação</strong>
+                            <strong id="mov-detalhe-titulo"><History size={17}/> Detalhes da movimentação</strong>
                             <button type="button" onClick={() => setDetalhe(null)} aria-label="Fechar"><X size={16}/></button>
                         </div>
-                        <dl>
-                            <div><dt>Código</dt><dd>#{String(detalhe.id).padStart(4, "0")}</dd></div>
-                            <div><dt>Data e hora</dt><dd>{formatarData(detalhe.movementDate)}</dd></div>
-                            <div><dt>Produto</dt><dd>{detalhe.productName} ({detalhe.sku})</dd></div>
-                            <div><dt>Tipo</dt><dd><span className={`mov-tipo ${detalhe.movementType === "ENTRY" ? "entrada" : "saida"}`}>{detalhe.movementType === "ENTRY" ? "ENTRADA" : "SAÍDA"}</span></dd></div>
-                            <div><dt>Quantidade</dt><dd><strong>{detalhe.quantity} unidade(s)</strong></dd></div>
-                            <div className="mov-detalhe-largo"><dt>Observação</dt><dd>{detalhe.observation}</dd></div>
+                        <div className={`mov-detalhe-destaque ${detalhe.movementType === "ENTRY" ? "entrada" : "saida"}`}>
+                            <span className="mov-detalhe-icone" aria-hidden="true">
+                                {detalhe.movementType === "ENTRY" ? <ArrowDownToLine size={27}/> : <ArrowUpFromLine size={27}/>}
+                            </span>
+                            <div>
+                                <small>Produto movimentado</small>
+                                <strong>{detalhe.productName}</strong>
+                                <code>{detalhe.sku}</code>
+                            </div>
+                            <span className={`mov-tipo ${detalhe.movementType === "ENTRY" ? "entrada" : "saida"}`}>
+                                {detalhe.movementType === "ENTRY" ? "ENTRADA" : "SAÍDA"}
+                            </span>
+                        </div>
+                        <dl className="mov-detalhe-grade">
+                            <div>
+                                <dt><Hash size={15}/> Código</dt>
+                                <dd>#{String(detalhe.id).padStart(4, "0")}</dd>
+                            </div>
+                            <div>
+                                <dt><CalendarClock size={15}/> Data e hora</dt>
+                                <dd>{formatarData(detalhe.movementDate)}</dd>
+                            </div>
+                            <div className="mov-detalhe-quantidade">
+                                <dt><Package size={15}/> Quantidade movimentada</dt>
+                                <dd className={detalhe.movementType === "ENTRY" ? "entrada" : "saida"}>
+                                    <strong>{detalhe.movementType === "ENTRY" ? "+" : "−"}{detalhe.quantity}</strong>
+                                    <span>unidade(s)</span>
+                                </dd>
+                            </div>
+                            <div className="mov-detalhe-largo">
+                                <dt><MessageSquareText size={15}/> Observação</dt>
+                                <dd>{detalhe.observation || "Sem observação informada."}</dd>
+                            </div>
                         </dl>
                         <div className="mov-modal-botoes"><button className="mov-button" type="button" onClick={() => setDetalhe(null)}>Fechar</button></div>
                     </section>

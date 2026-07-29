@@ -271,13 +271,47 @@
 .mov-modal-botoes .mov-button { min-width: 105px; padding: 7px 11px; }
 .mov-modal-botoes .primario { background: #000080; color: #fff; border-color: #5a5aff #000040 #000040 #5a5aff; }
 
-.mov-detalhe-modal { width: min(520px, 100%); }
-.mov-detalhe-modal dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 12px; background: #808080; border: 2px solid; border-color: #404040 #fff #fff #404040; }
-.mov-detalhe-modal dl > div { min-width: 0; padding: 9px; background: #fff; }
-.mov-detalhe-modal dt { margin-bottom: 4px; color: #555; font-size: 11px; font-weight: 800; text-transform: uppercase; }
-.mov-detalhe-modal dd { overflow-wrap: anywhere; font-size: 13px; }
+.mov-detalhe-modal { width: min(590px, 100%); }
+.mov-detalhe-modal .mov-titulo-janela strong { display: inline-flex; align-items: center; gap: 7px; }
+.mov-detalhe-destaque {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px;
+    margin: 14px 14px 10px;
+    padding: 12px;
+    overflow: hidden;
+    background: #d8c7a9;
+    border: 3px solid #1a1815;
+    box-shadow: 4px 4px 0 #1a1815;
+}
+.mov-detalhe-destaque::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 7px; background: #1FFF71; border-right: 2px solid #1a1815; }
+.mov-detalhe-destaque.saida::before { background: #FF142A; }
+.mov-detalhe-icone { width: 44px; height: 44px; display: grid; place-items: center; margin-left: 6px; background: #fffaf0; border: 2px solid #1a1815; }
+.mov-detalhe-destaque.entrada .mov-detalhe-icone { color: #087c39; }
+.mov-detalhe-destaque.saida .mov-detalhe-icone { color: #b00018; }
+.mov-detalhe-destaque > div { min-width: 0; }
+.mov-detalhe-destaque > div small,
+.mov-detalhe-destaque > div strong,
+.mov-detalhe-destaque > div code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mov-detalhe-destaque > div small { color: #625b50; font-size: 9px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; }
+.mov-detalhe-destaque > div strong { margin-top: 3px; font-size: 16px; }
+.mov-detalhe-destaque > div code { width: max-content; max-width: 100%; margin-top: 4px; padding: 2px 5px; background: #fffaf0; border: 1px solid #1a1815; font-family: "Courier New", monospace; font-size: 10px; font-weight: 900; }
+.mov-detalhe-modal .mov-detalhe-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 14px; background: transparent; border: 0; }
+.mov-detalhe-modal .mov-detalhe-grade > div { min-width: 0; padding: 10px; background: #fffaf0; border: 2px solid #1a1815; box-shadow: 3px 3px 0 #1a1815; }
+.mov-detalhe-modal dt { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; color: #625b50; font-size: 10px; font-weight: 900; letter-spacing: .35px; text-transform: uppercase; }
+.mov-detalhe-modal dt svg { color: #a92f26; }
+.mov-detalhe-modal dd { overflow-wrap: anywhere; font-size: 13px; font-weight: 800; }
+.mov-detalhe-modal .mov-detalhe-quantidade { grid-column: 1 / -1; background: #eee3cf; }
+.mov-detalhe-quantidade dd { display: flex; align-items: baseline; gap: 7px; }
+.mov-detalhe-quantidade dd strong { font-family: Impact, "Arial Narrow", sans-serif; font-size: 27px; letter-spacing: 1px; }
+.mov-detalhe-quantidade dd.entrada strong { color: #087c39; }
+.mov-detalhe-quantidade dd.saida strong { color: #b00018; }
+.mov-detalhe-quantidade dd span { color: #625b50; font-size: 11px; }
 .mov-detalhe-modal .mov-detalhe-largo { grid-column: 1 / -1; }
-.mov-detalhe-modal .mov-modal-botoes { padding: 0 12px 14px; }
+.mov-detalhe-modal .mov-detalhe-largo dd { min-height: 38px; padding: 8px; background: #eee3cf; border-left: 5px solid #a92f26; font-weight: 500; line-height: 1.4; }
+.mov-detalhe-modal .mov-modal-botoes { padding: 2px 14px 16px; }
 
 @media (max-width: 900px) {
     .mov-filtros { grid-template-columns: 1fr 1fr; }
@@ -294,6 +328,8 @@
     .mov-form-grid { grid-template-columns: 1fr; }
     .mov-form-largo { grid-column: auto; }
     .mov-tipo-escolha > div { grid-template-columns: 1fr; }
+    .mov-detalhe-destaque { grid-template-columns: auto minmax(0, 1fr); }
+    .mov-detalhe-destaque > .mov-tipo { grid-column: 1 / -1; width: max-content; margin-left: 6px; }
     .mov-detalhe-modal dl { grid-template-columns: 1fr; }
     .mov-detalhe-modal .mov-detalhe-largo { grid-column: auto; }
     .mov-controles-janela i:not(:last-child) { display: none; }

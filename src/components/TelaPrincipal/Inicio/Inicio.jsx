@@ -1,10 +1,10 @@
 import "./Inicio.css";
 import {
-    ArrowRight,
-    Boxes,
+    ArrowUpRight,
     ChartNoAxesCombined,
-    Package,
-    ShoppingCart,
+    ListRestart,
+    PackageOpen,
+    ScanBarcode,
     Star
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -22,21 +22,21 @@ const atalhos = [
         titulo: "Ponto de venda",
         descricao: "Inicie uma operação e registre uma nova venda.",
         rota: "/pdv",
-        icone: ShoppingCart,
+        icone: ScanBarcode,
         codigo: "02"
     },
     {
         titulo: "Produtos",
         descricao: "Consulte e organize o catálogo da operação.",
         rota: "/produtos",
-        icone: Package,
+        icone: PackageOpen,
         codigo: "03"
     },
     {
         titulo: "Movimentações",
         descricao: "Controle entradas, saídas e ajustes de estoque.",
         rota: "/movimentacoes",
-        icone: Boxes,
+        icone: ListRestart,
         codigo: "04"
     }
 ];
@@ -54,7 +54,7 @@ function Inicio() {
                     </p>
                     <Link className="inicio-acao-principal" to="/visao-geral">
                         Abrir visão geral
-                        <ArrowRight size={20} aria-hidden="true"/>
+                        <ArrowUpRight size={20} strokeWidth={2.3} aria-hidden="true"/>
                     </Link>
                 </div>
 
@@ -74,11 +74,11 @@ function Inicio() {
                     {atalhos.map(({ titulo, descricao, rota, icone: Icone, codigo }) => (
                         <Link className="inicio-atalho" to={rota} key={rota}>
                             <span className="inicio-atalho-codigo">{codigo}</span>
-                            <span className="inicio-atalho-icone"><Icone size={25} aria-hidden="true"/></span>
+                            <span className="inicio-atalho-icone"><Icone size={26} strokeWidth={2.3} aria-hidden="true"/></span>
                             <strong>{titulo}</strong>
                             <span className="inicio-atalho-descricao">{descricao}</span>
                             <span className="inicio-atalho-link">
-                                Acessar <ArrowRight size={17} aria-hidden="true"/>
+                                Acessar <ArrowUpRight size={17} strokeWidth={2.3} aria-hidden="true"/>
                             </span>
                         </Link>
                     ))}

@@ -1,12 +1,12 @@
 import "./BarraLateral.css";
 import {
-  LayoutDashboard,
-  Package,
-  ArrowLeftRight,
-  ShoppingCart,
-  ReceiptText,
-  Wallet,
-  Users
+  ChartNoAxesCombined,
+  ClipboardList,
+  ListRestart,
+  PackageOpen,
+  ScanBarcode,
+  UserRoundCog,
+  WalletCards
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
@@ -22,40 +22,43 @@ function BarraLateral({ minimizada, mobileAberto = false, aoNavegar }) {
                     title="Início"
                 >
                     <h1 aria-label="ZAPAS">
-                        <span className="logo-completa" aria-hidden="true">ZAPAS</span>
+                        <span className="logo-completa" aria-hidden="true">
+                            <span className="logo-frente">ZAPAS</span>
+                            <span className="logo-verso">ЗАПАС</span>
+                        </span>
                         <span className="logo-reduzida" aria-hidden="true">ZP</span>
                     </h1>
                 </NavLink>
             </div>
 
             <NavLink className="atalho-pdv" to="/pdv" onClick={aoNavegar}>
-                <ShoppingCart size={21}/>
+                <ScanBarcode size={21} strokeWidth={2.3}/>
                 <span><strong>PDV</strong><small>Registrar venda</small></span>
             </NavLink>
 
             <nav className="options">
                 <NavLink to="/visao-geral" onClick={aoNavegar}>
-                    <LayoutDashboard size={20}/>
+                    <ChartNoAxesCombined size={20} strokeWidth={2.3}/>
                     <span>Visão Geral</span>
                 </NavLink>
 
                 <NavLink to="/produtos" onClick={aoNavegar}>
-                    <Package size={20}/>
+                    <PackageOpen size={20} strokeWidth={2.3}/>
                     <span>Produtos</span>
                 </NavLink>
 
                 <NavLink to="/movimentacoes" onClick={aoNavegar}>
-                    <ArrowLeftRight size={20}/>
+                    <ListRestart size={20} strokeWidth={2.3}/>
                     <span>Movimentações</span>                   
                 </NavLink>
 
                 <NavLink to="/vendas" onClick={aoNavegar}>
-                    <ReceiptText size={20}/>
+                    <ClipboardList size={20} strokeWidth={2.3}/>
                     <span>Histórico de Vendas</span>                    
                 </NavLink>
 
                 <NavLink to="/caixa" onClick={aoNavegar}>
-                    <Wallet size={20}/>
+                    <WalletCards size={20} strokeWidth={2.3}/>
                     <span>Caixa</span>       
                 </NavLink>
 
@@ -63,7 +66,7 @@ function BarraLateral({ minimizada, mobileAberto = false, aoNavegar }) {
 
             <div className="usuario">
                 <div className="avatar">
-                    <Users size={24}/>
+                    <UserRoundCog size={24} strokeWidth={2.3}/>
                 </div>
 
                 <div className="usuario-dados">

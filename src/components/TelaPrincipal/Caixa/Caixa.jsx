@@ -1,5 +1,5 @@
 import "./Caixa.css";
-import { AlertTriangle, Banknote, CheckCircle2, Clock3, LockKeyhole, Play, ReceiptText, Wallet, X } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, Clock3, LockKeyhole, Play, ReceiptText, Wallet, WalletCards, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
     closeCashRegister,
@@ -8,6 +8,7 @@ import {
     getOpenCashRegister,
     openCashRegister
 } from "../../../data/inventoryStore";
+import { converterCampoMonetario, formatarCampoMonetario } from "../../../utils/moneyInput";
 
 const resumoVazio = {
     totalPix: 0,
@@ -65,7 +66,7 @@ function Caixa() {
     function abrirNovoCaixa(evento) {
         evento.preventDefault();
         try {
-            const valor = Number(String(valorAbertura).replace(",", "."));
+            const valor = converterCampoMonetario(valorAbertura);
             const novoCaixa = openCashRegister(valor);
             setCaixa(novoCaixa);
             setMensagem(`Caixa #${novoCaixa.id} aberto com sucesso.`);
@@ -80,7 +81,7 @@ function Caixa() {
         <main className="caixa-page">
             <header className="caixa-cabecalho">
                 <div className="caixa-cabecalho-conteudo">
-                    <span className="caixa-cabecalho-icone"><Wallet size={25}/></span>
+                    <span className="caixa-cabecalho-icone"><WalletCards size={25} strokeWidth={2.3}/></span>
                     <div><h1>Caixa</h1><p>Abertura, acompanhamento e fechamento por sessão</p></div>
                 </div>
                 <div className="caixa-controles" aria-hidden="true"><span>_</span><span>□</span><span>×</span></div>
@@ -137,7 +138,7 @@ function Caixa() {
                     ) : (
                         <form className="caixa-abertura-form" onSubmit={abrirNovoCaixa}>
                             <p>Informe o saldo de abertura. Apenas um caixa pode permanecer aberto por vez.</p>
-                            <label><span>Saldo de abertura</span><div><strong>R$</strong><input required inputMode="decimal" pattern="[0-9]+([,.][0-9]{1,2})?" value={valorAbertura} onChange={(evento) => setValorAbertura(evento.target.value)}/></div></label>
+                            <label><span>Saldo de abertura</span><div><strong>R$</strong><input required inputMode="numeric" value={valorAbertura} onChange={(evento) => setValorAbertura(formatarCampoMonetario(evento.target.value))}/></div></label>
                             <button className="caixa-botao abrir" type="submit"><Play size={18}/> Abrir caixa</button>
                         </form>
                     )}

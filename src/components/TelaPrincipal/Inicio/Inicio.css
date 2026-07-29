@@ -4,6 +4,10 @@
     color: var(--zapas-charcoal);
 }
 
+.tela-principal:has(> .inicio-page) > .barra-superior {
+    z-index: 20;
+}
+
 .inicio-hero{
     min-height: min(520px, calc(100vh - 150px));
     display: grid;

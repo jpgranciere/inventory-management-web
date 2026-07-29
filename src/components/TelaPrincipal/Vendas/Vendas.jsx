@@ -1,11 +1,18 @@
 import "./Vendas.css";
 import {
     Banknote,
+    BadgeDollarSign,
+    CalendarClock,
+    ClipboardList,
+    CreditCard,
     Eye,
+    Package,
     ReceiptText,
     RefreshCw,
     Search,
+    ShoppingBag,
     ShoppingCart,
+    TrendingUp,
     X
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -83,15 +90,15 @@ function Vendas() {
     return (
         <main className="vendas-page">
             <header className="vendas-cabecalho">
-                <div><span><ReceiptText size={27}/></span><div><h1>Histórico de Vendas</h1><p>Consulte o histórico e os detalhes das vendas</p></div></div>
+                <div><span><ClipboardList size={27} strokeWidth={2.3}/></span><div><h1>Histórico de Vendas</h1><p>Consulte o histórico e os detalhes das vendas</p></div></div>
                 <Link to="/pdv"><ShoppingCart size={18}/> Abrir PDV</Link>
             </header>
 
             <section className="vendas-resumo">
-                <div><span className="azul">▤</span><p><strong>{resumo.quantidade}</strong><small>Vendas hoje</small></p></div>
-                <div><span className="verde">R$</span><p><strong>{moeda(resumo.faturamento)}</strong><small>Faturamento hoje</small></p></div>
-                <div><span className="amarelo">Ø</span><p><strong>{moeda(resumo.ticket)}</strong><small>Ticket médio</small></p></div>
-                <div><span className="turquesa"><Banknote size={23}/></span><p><strong>{moeda(resumo.dinheiro)}</strong><small>Recebido em dinheiro</small></p></div>
+                <div><span className="azul" aria-hidden="true"><ShoppingBag size={24} strokeWidth={2.4}/></span><p><strong>{resumo.quantidade}</strong><small>Vendas hoje</small></p></div>
+                <div><span className="verde" aria-hidden="true"><BadgeDollarSign size={25} strokeWidth={2.4}/></span><p><strong>{moeda(resumo.faturamento)}</strong><small>Faturamento hoje</small></p></div>
+                <div><span className="amarelo" aria-hidden="true"><TrendingUp size={25} strokeWidth={2.4}/></span><p><strong>{moeda(resumo.ticket)}</strong><small>Ticket médio</small></p></div>
+                <div><span className="turquesa" aria-hidden="true"><Banknote size={25} strokeWidth={2.4}/></span><p><strong>{moeda(resumo.dinheiro)}</strong><small>Recebido em dinheiro</small></p></div>
             </section>
 
             <section className="vendas-janela">
@@ -140,8 +147,18 @@ function Vendas() {
             {detalhe && (
                 <div className="vendas-modal-fundo" onMouseDown={(evento) => evento.target === evento.currentTarget && setDetalhe(null)}>
                     <section className="vendas-modal" role="dialog" aria-modal="true" aria-labelledby="venda-detalhe-titulo">
-                        <div className="vendas-titulo"><strong id="venda-detalhe-titulo">Venda #{String(detalhe.id).slice(-6)}</strong><button type="button" onClick={() => setDetalhe(null)}><X size={16}/></button></div>
-                        <dl><div><dt>Data e hora</dt><dd>{dataHora(detalhe.createdAt)}</dd></div><div><dt>Caixa vinculado</dt><dd>#{detalhe.cashRegisterId}</dd></div><div><dt>Pagamento</dt><dd>{pagamentos[detalhe.paymentMethod]}</dd></div><div><dt>Itens</dt><dd>{detalhe.items.reduce((soma, item) => soma + item.quantity, 0)} unidade(s)</dd></div></dl>
+                        <div className="vendas-titulo"><strong id="venda-detalhe-titulo"><ReceiptText size={17}/> Venda #{String(detalhe.id).slice(-6)}</strong><button type="button" onClick={() => setDetalhe(null)} aria-label="Fechar"><X size={16}/></button></div>
+                        <div className="vendas-detalhe-destaque">
+                            <span aria-hidden="true"><ReceiptText size={28}/></span>
+                            <div><small>Total da venda</small><strong>{moeda(detalhe.total)}</strong></div>
+                            <span className={`vendas-pagamento ${detalhe.paymentMethod.toLowerCase()}`}>{pagamentos[detalhe.paymentMethod]}</span>
+                        </div>
+                        <dl className="vendas-detalhe-grade">
+                            <div><dt><CalendarClock size={15}/> Data e hora</dt><dd>{dataHora(detalhe.createdAt)}</dd></div>
+                            <div><dt><Banknote size={15}/> Caixa vinculado</dt><dd>Caixa #{detalhe.cashRegisterId}</dd></div>
+                            <div><dt><CreditCard size={15}/> Pagamento</dt><dd>{pagamentos[detalhe.paymentMethod]}</dd></div>
+                            <div><dt><Package size={15}/> Itens vendidos</dt><dd>{detalhe.items.reduce((soma, item) => soma + item.quantity, 0)} unidade(s)</dd></div>
+                        </dl>
                         <div className="vendas-itens-detalhe"><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Subtotal</th></tr></thead><tbody>{detalhe.items.map((item, indice) => <tr key={`${item.productName}-${indice}`}><td>{item.productName}</td><td>{item.quantity}</td><td>{moeda(item.unitPrice)}</td><td><strong>{moeda(item.subTotal)}</strong></td></tr>)}</tbody></table></div>
                         <div className="vendas-detalhe-totais"><p><span>Total</span><strong>{moeda(detalhe.total)}</strong></p><p><span>Valor recebido</span><strong>{moeda(detalhe.amountPaid)}</strong></p><p><span>Troco</span><strong>{moeda(detalhe.changeAmount)}</strong></p></div>
                         <div className="vendas-modal-acoes"><button className="vendas-button" type="button" onClick={() => setDetalhe(null)}>Fechar</button></div>

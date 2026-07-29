@@ -43,10 +43,14 @@
 .pdv-itens article > div:first-child small { margin-top: 2px; color: #555; font-size: 10px; }
 .pdv-itens article > b { min-width: 72px; text-align: right; font-size: 13px; }
 .pdv-contador { display: flex; align-items: center; }
-.pdv-contador button, .pdv-remover { width: 25px; height: 25px; display: grid; place-items: center; padding: 0; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
+.pdv-contador button, .pdv-remover { width: 29px; height: 29px; display: grid; flex: 0 0 29px; place-items: center; padding: 0; background: #c0c0c0; color: #1a1815; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
+.pdv-contador .pdv-icone-controle, .pdv-remover .pdv-icone-controle { min-width: 0; display: block; color: inherit; font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 900; line-height: 1; text-align: center; pointer-events: none; }
+.pdv-contador button:hover { background: #fff3dc; color: #8f1f17; }
+.pdv-contador button:focus-visible, .pdv-remover:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
 .pdv-contador button:disabled { color: #888; cursor: not-allowed; }
-.pdv-contador span { min-width: 27px; text-align: center; font-weight: 900; }
-.pdv-remover { color: #b00000; }
+.pdv-contador > span { min-width: 27px; text-align: center; font-weight: 900; }
+.pdv-remover { background: #c95f52; color: #1a1815; }
+.pdv-remover:hover { background: #a92f26; color: #fffaf0; }
 .pdv-carrinho-vazio { min-height: 155px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #777; }
 .pdv-carrinho-vazio strong { margin-top: 5px; color: #444; }
 .pdv-carrinho-vazio span { margin-top: 3px; font-size: 12px; }

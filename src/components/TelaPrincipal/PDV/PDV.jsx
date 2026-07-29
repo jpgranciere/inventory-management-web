@@ -5,16 +5,14 @@ import {
     CreditCard,
     CornerDownLeft,
     ExternalLink,
-    Minus,
-    Plus,
     QrCode,
     ScanBarcode,
     ShoppingCart,
-    Trash2,
     X
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { findProductByCode, getOpenCashRegister, registerSale } from "../../../data/inventoryStore";
+import { converterCampoMonetario, formatarCampoMonetario } from "../../../utils/moneyInput";
 
 const pagamentos = [
     { value: "PIX", label: "PIX", icon: QrCode },
@@ -33,7 +31,7 @@ function PDV() {
     const [codigoBarras, setCodigoBarras] = useState("");
     const [carrinho, setCarrinho] = useState([]);
     const [pagamento, setPagamento] = useState("PIX");
-    const [valorRecebido, setValorRecebido] = useState("");
+    const [valorRecebido, setValorRecebido] = useState("0,00");
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState(null);
     const [ultimoProduto, setUltimoProduto] = useState(null);
@@ -41,7 +39,7 @@ function PDV() {
 
     const total = carrinho.reduce((soma, item) => soma + item.price * item.quantity, 0);
     const quantidadeItens = carrinho.reduce((soma, item) => soma + item.quantity, 0);
-    const recebido = pagamento === "CASH" ? Number(valorRecebido.replace(",", ".")) || 0 : total;
+    const recebido = pagamento === "CASH" ? converterCampoMonetario(valorRecebido) : total;
     const troco = Math.max(0, recebido - total);
 
     useEffect(() => {
@@ -130,7 +128,7 @@ function PDV() {
         setCarrinho([]);
         setCodigoBarras("");
         setPagamento("PIX");
-        setValorRecebido("");
+        setValorRecebido("0,00");
         setErro("");
         setUltimoProduto(null);
     }
@@ -166,7 +164,7 @@ function PDV() {
     return (
         <main className="pdv-page">
             <header className="pdv-cabecalho">
-                <div><span><ShoppingCart size={27}/></span><div><h1>Ponto de venda</h1><p>Monte o carrinho e finalize a venda</p></div></div>
+                <div><span><ScanBarcode size={27} strokeWidth={2.3}/></span><div><h1>Ponto de venda</h1><p>Monte o carrinho e finalize a venda</p></div></div>
                 <div className="pdv-cabecalho-acoes">
                     <a className="pdv-nova-guia" href="/visao-geral" target="_blank" rel="noopener noreferrer" title="Abrir a Visão Geral sem fechar este PDV">
                         <ExternalLink size={17}/><span>Abrir sistema em nova guia</span>
@@ -221,12 +219,18 @@ function PDV() {
                             <article key={item.id}>
                                 <div><strong>{item.name}</strong><small>{item.sku} · {moeda(item.price)} cada</small></div>
                                 <div className="pdv-contador">
-                                    <button type="button" onClick={() => alterarQuantidade(item.id, -1)} aria-label={`Diminuir ${item.name}`}><Minus size={14}/></button>
+                                    <button type="button" onClick={() => alterarQuantidade(item.id, -1)} aria-label={`Diminuir ${item.name}`} title="Diminuir quantidade">
+                                        <span className="pdv-icone-controle" aria-hidden="true">−</span>
+                                    </button>
                                     <span>{item.quantity}</span>
-                                    <button type="button" onClick={() => alterarQuantidade(item.id, 1)} disabled={item.quantity >= item.stock} aria-label={`Aumentar ${item.name}`}><Plus size={14}/></button>
+                                    <button type="button" onClick={() => alterarQuantidade(item.id, 1)} disabled={item.quantity >= item.stock} aria-label={`Aumentar ${item.name}`} title="Aumentar quantidade">
+                                        <span className="pdv-icone-controle" aria-hidden="true">+</span>
+                                    </button>
                                 </div>
                                 <b>{moeda(item.price * item.quantity)}</b>
-                                <button className="pdv-remover" type="button" onClick={() => removerProduto(item.id)} aria-label={`Remover ${item.name}`}><Trash2 size={16}/></button>
+                                <button className="pdv-remover" type="button" onClick={() => removerProduto(item.id)} aria-label={`Remover ${item.name}`} title="Remover produto">
+                                    <span className="pdv-icone-controle" aria-hidden="true">×</span>
+                                </button>
                             </article>
                         ))}
                         {!carrinho.length && <div className="pdv-carrinho-vazio"><ShoppingCart size={42}/><strong>Carrinho vazio</strong><span>Bipe um produto para começar.</span></div>}
@@ -242,7 +246,7 @@ function PDV() {
                             ))}
                         </div>
                         {pagamento === "CASH" && (
-                            <label className="pdv-recebido"><span>Valor recebido</span><div><strong>R$</strong><input inputMode="decimal" value={valorRecebido} onChange={(evento) => { setValorRecebido(evento.target.value); setErro(""); }} placeholder="0,00"/></div></label>
+                            <label className="pdv-recebido"><span>Valor recebido</span><div><strong>R$</strong><input inputMode="numeric" value={valorRecebido} onChange={(evento) => { setValorRecebido(formatarCampoMonetario(evento.target.value)); setErro(""); }} placeholder="0,00"/></div></label>
                         )}
                     </div>
 

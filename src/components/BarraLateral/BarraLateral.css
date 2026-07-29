@@ -84,9 +84,10 @@
     letter-spacing: 1px;
     white-space: nowrap;
     overflow: hidden;
+    perspective: 600px;
 }
 
-.logo h1 span{
+.logo h1 > span{
     position: absolute;
     inset: 0;
     display: flex;
@@ -97,12 +98,36 @@
 
 .logo-completa{
     opacity: 1;
-    transition-delay: 180ms;
+    display: grid !important;
+    place-items: center;
+    transform-style: preserve-3d;
+    transform-origin: center;
+    transition: opacity 120ms ease 180ms, transform 520ms cubic-bezier(.2, .75, .2, 1) !important;
+    will-change: transform;
+}
+
+.logo-completa > span {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+}
+
+.logo-completa .logo-verso {
+    transform: rotateY(180deg);
+}
+
+.logo:hover .logo-completa {
+    transform: rotateY(180deg);
 }
 
 .logo-reduzida{
     opacity: 0;
     transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-completa {
+        transition-duration: 1ms !important;
+    }
 }
 
 .options{

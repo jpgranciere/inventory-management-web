@@ -1,5 +1,5 @@
 import "./Dashboard.css";
-import { Banknote, Boxes, LayoutDashboard, Package, Wallet } from "lucide-react";
+import { ChartNoAxesCombined, Package, PackageOpen, ShoppingBag, Wallet, WalletCards, Warehouse } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { getOpenCashRegister, getProducts, getSales } from "../../../data/inventoryStore";
@@ -77,7 +77,7 @@ function Dashboard() {
         <main className="main-dashboard">
             <header className="cabecalho-dashboard">
                 <div className="cabecalho-dashboard-conteudo">
-                    <span className="cabecalho-dashboard-icone"><LayoutDashboard size={25}/></span>
+                    <span className="cabecalho-dashboard-icone"><ChartNoAxesCombined size={25} strokeWidth={2.3}/></span>
                     <div><h1>Visão Geral</h1><p>Resumo dos dados persistidos neste navegador</p></div>
                 </div>
                 <div className="dashboard-controles" aria-hidden="true"><span>_</span><span>□</span><span>×</span></div>
@@ -85,20 +85,19 @@ function Dashboard() {
 
             <div className="cards">
                 <div className="produtos-cadastrados">
-                    <div className="card-icone"><Package size={28}/></div>
+                    <div className="card-icone" aria-hidden="true"><PackageOpen size={28} strokeWidth={2.3}/></div>
                     <div className="card-informacoes">
                         <p>Produtos cadastrados</p>
                         <span className="quantidade-produtos">{produtos.length}</span>
                         <div className="status-produtos">
                             <span className="produtos-ativos">Ativos: {produtos.filter((produto) => produto.status === "ACTIVE").length}</span>
-                            <span aria-hidden="true">|</span>
                             <span className="produtos-inativos">Inativos: {produtos.filter((produto) => produto.status === "INACTIVE").length}</span>
                         </div>
                     </div>
                 </div>
 
                 <div className="vendas-hoje">
-                    <div className="card-icone"><Banknote size={28}/></div>
+                    <div className="card-icone" aria-hidden="true"><ShoppingBag size={28} strokeWidth={2.3}/></div>
                     <div className="card-informacoes">
                         <span>Vendas hoje</span>
                         <span className="valor-vendas">{moeda(faturamentoHoje)}</span>
@@ -107,7 +106,7 @@ function Dashboard() {
                 </div>
 
                 <div className="estoque-total">
-                    <div className="card-icone"><Boxes size={28}/></div>
+                    <div className="card-icone" aria-hidden="true"><Warehouse size={28} strokeWidth={2.3}/></div>
                     <div className="card-informacoes">
                         <span>Estoque total</span>
                         <span className="quantidade-estoque">{estoqueTotal}</span>
@@ -116,7 +115,7 @@ function Dashboard() {
                 </div>
 
                 <div className={`caixa-aberto ${caixaAberto ? "" : "caixa-encerrado"}`}>
-                    <div className="card-icone"><Wallet size={28}/></div>
+                    <div className="card-icone" aria-hidden="true"><WalletCards size={28} strokeWidth={2.3}/></div>
                     <div className="card-informacoes">
                         <span>Caixa {caixaAberto ? `#${caixa.id} aberto` : "fechado"}</span>
                         <span>{caixaAberto ? `Desde ${hora(caixa.openedAt)}` : "PDV bloqueado"}</span>

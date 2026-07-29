@@ -201,11 +201,19 @@
 }
 
 .status-produtos .produtos-ativos{
-    color: #008000;
+    padding: 2px 5px;
+    background: #1FFF71;
+    color: #1a1815;
+    border: 1px solid #1a1815;
+    box-shadow: 1px 1px 0 #1a1815;
 }
 
 .status-produtos .produtos-inativos{
-    color: #C00000;
+    padding: 2px 5px;
+    background: #FF142A;
+    color: #1a1815;
+    border: 1px solid #1a1815;
+    box-shadow: 1px 1px 0 #1a1815;
 }
 
 .dashboard-detalhes{
