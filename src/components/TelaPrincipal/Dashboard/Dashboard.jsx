@@ -1,5 +1,5 @@
 import "./Dashboard.css";
-import { ChartNoAxesCombined, Package, PackageOpen, ShoppingBag, Wallet, WalletCards, Warehouse } from "lucide-react";
+import { AlertTriangle, ChartNoAxesCombined, Package, PackageOpen, ShoppingBag, Wallet, WalletCards, Warehouse } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { getOpenCashRegister, getProducts, getSales } from "../../../data/inventoryStore";
@@ -125,8 +125,8 @@ function Dashboard() {
             </div>
 
             <section className="dashboard-detalhes">
-                <article className="painel-dashboard estoque-baixo">
-                    <h2>Produtos com estoque baixo</h2>
+                <article className={`painel-dashboard estoque-baixo ${produtosBaixos.length ? "com-alerta" : "sem-alerta"}`}>
+                    <h2>{produtosBaixos.length > 0 && <AlertTriangle size={19} aria-hidden="true"/>} Produtos com estoque baixo</h2>
                     <ul className="lista-estoque-baixo">
                         {produtosBaixos.map((produto) => (
                             <li key={produto.id}>

@@ -14,6 +14,7 @@ import {
     X
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { getProducts, saveProduct, toggleProductStatus } from "../../../data/inventoryStore";
 import { converterCampoMonetario, formatarCampoMonetario, formatarValorParaCampo } from "../../../utils/moneyInput";
 
@@ -47,6 +48,7 @@ function rotuloCategoria(categoria) {
 }
 
 function Produtos() {
+    const navigate = useNavigate();
     const [produtos, setProdutos] = useState(getProducts);
     const [busca, setBusca] = useState("");
     const [categoria, setCategoria] = useState("TODAS");
@@ -103,13 +105,6 @@ function Produtos() {
     function atualizarFiltro(setter, valor) {
         setter(valor);
         setPagina(1);
-    }
-
-    function abrirCadastro() {
-        setProdutoEditando(null);
-        setFormulario(formularioVazio);
-        setErroFormulario("");
-        setModalAberto(true);
     }
 
     function abrirEdicao(produto) {
@@ -196,7 +191,7 @@ function Produtos() {
                         <p>Cadastro e consulta do catálogo de produtos</p>
                     </div>
                 </div>
-                <button className="win98-button produtos-novo" type="button" onClick={abrirCadastro}>
+                <button className="win98-button produtos-novo" type="button" onClick={() => navigate("/produtos/novo")}>
                     <Plus size={18} strokeWidth={3}/>
                     Novo produto
                 </button>

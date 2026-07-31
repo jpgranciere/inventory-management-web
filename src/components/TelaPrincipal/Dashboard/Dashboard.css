@@ -350,6 +350,70 @@
     font-weight: 900;
 }
 
+/* Estado de atenção: aplicado somente quando existem itens abaixo do mínimo. */
+.app-layout .painel-dashboard.estoque-baixo.com-alerta{
+    background:
+        linear-gradient(135deg, rgb(104 25 19 / 8%) 25%, transparent 25%) 0 0 / 18px 18px,
+        #D99A87;
+    border-color: var(--zapas-charcoal, #1A1815);
+    box-shadow: inset 8px 0 0 var(--zapas-red, #A5261F), 7px 7px 0 var(--zapas-charcoal, #1A1815);
+}
+
+.app-layout .painel-dashboard.estoque-baixo.com-alerta > h2{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--zapas-red-dark, #681913);
+    color: var(--zapas-paper, #F5EDDD);
+    border-bottom: 4px solid var(--zapas-charcoal, #1A1815);
+    text-shadow: 2px 2px 0 #3D0E0A;
+}
+
+.app-layout .painel-dashboard.estoque-baixo.com-alerta > h2 svg{
+    flex: 0 0 19px;
+    color: #F2C14E;
+    fill: #F2C14E;
+    stroke: var(--zapas-charcoal, #1A1815);
+}
+
+.app-layout .estoque-baixo.com-alerta .lista-estoque-baixo{
+    gap: 11px;
+    padding: 3px 6px 5px 3px;
+    scrollbar-color: var(--zapas-red-dark, #681913) #E7B5A5;
+}
+
+.app-layout .estoque-baixo.com-alerta .lista-estoque-baixo li{
+    position: relative;
+    padding: 9px 9px 9px 12px;
+    background: #F2D0BF;
+    border: 2px solid var(--zapas-charcoal, #1A1815);
+    box-shadow: 3px 3px 0 var(--zapas-charcoal, #1A1815);
+}
+
+.app-layout .estoque-baixo.com-alerta .lista-estoque-baixo li:nth-child(even){
+    background: #E9BDAA;
+}
+
+.app-layout .estoque-baixo.com-alerta .lista-estoque-baixo li::before{
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: var(--zapas-red, #A5261F);
+}
+
+.app-layout .estoque-baixo.com-alerta .produto-dados span{
+    color: var(--zapas-red-dark, #681913);
+    font-weight: 800;
+}
+
+.app-layout .estoque-baixo.com-alerta .estoque-minimo{
+    background: #F2C14E;
+    color: var(--zapas-charcoal, #1A1815);
+    border-color: var(--zapas-charcoal, #1A1815);
+    box-shadow: 2px 2px 0 var(--zapas-charcoal, #1A1815);
+}
+
 .painel-titulo{
     display: flex;
     align-items: center;
