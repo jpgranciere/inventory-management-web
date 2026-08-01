@@ -147,7 +147,7 @@ function Vendas() {
             {detalhe && (
                 <div className="vendas-modal-fundo" onMouseDown={(evento) => evento.target === evento.currentTarget && setDetalhe(null)}>
                     <section className="vendas-modal" role="dialog" aria-modal="true" aria-labelledby="venda-detalhe-titulo">
-                        <div className="vendas-titulo"><strong id="venda-detalhe-titulo"><ReceiptText size={17}/> Venda #{String(detalhe.id).slice(-6)}</strong><button type="button" onClick={() => setDetalhe(null)} aria-label="Fechar"><X size={16}/></button></div>
+                        <div className="vendas-titulo"><strong id="venda-detalhe-titulo"><ReceiptText size={17}/> Venda #{String(detalhe.id).slice(-6)}</strong><button className="modal-fechar" type="button" onClick={() => setDetalhe(null)} aria-label="Fechar"><X size={16}/></button></div>
                         <div className="vendas-detalhe-destaque">
                             <span aria-hidden="true"><ReceiptText size={28}/></span>
                             <div><small>Total da venda</small><strong>{moeda(detalhe.total)}</strong></div>

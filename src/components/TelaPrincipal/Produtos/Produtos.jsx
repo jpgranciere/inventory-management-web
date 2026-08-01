@@ -354,7 +354,7 @@ function Produtos() {
                     <section className="produto-modal" role="dialog" aria-modal="true" aria-labelledby="produto-modal-titulo">
                         <div className="janela-titulo">
                             <strong id="produto-modal-titulo">{produtoEditando ? "Editar produto" : "Novo produto"}</strong>
-                            <button type="button" onClick={fecharModal} aria-label="Fechar"><X size={16}/></button>
+                            <button className="modal-fechar" type="button" onClick={fecharModal} aria-label="Fechar"><X size={16}/></button>
                         </div>
                         <form onSubmit={salvarProduto}>
                             <fieldset>
@@ -409,7 +409,7 @@ function Produtos() {
                     <section className="confirmacao-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmacao-titulo">
                         <div className="janela-titulo">
                             <strong id="confirmacao-titulo">Confirmar alteração</strong>
-                            <button type="button" onClick={() => setConfirmacao(null)} aria-label="Fechar"><X size={16}/></button>
+                            <button className="modal-fechar" type="button" onClick={() => setConfirmacao(null)} aria-label="Fechar"><X size={16}/></button>
                         </div>
                         <div className="confirmacao-conteudo">
                             <AlertTriangle size={40}/>

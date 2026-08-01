@@ -3944,3 +3944,312 @@ textarea:focus {
     padding: 0 9px 10px;
   }
 }
+
+/* Ajustes compartilhados dos modais de caixa e movimentações. */
+.app-layout .caixa-modal-titulo button,
+.app-layout .mov-modal .mov-titulo-janela button {
+  background: var(--zapas-muted-red);
+  color: var(--zapas-charcoal);
+  border: 2px solid var(--zapas-charcoal);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--zapas-charcoal);
+  cursor: pointer;
+}
+
+.app-layout .caixa-modal.caixa-modal-operacao,
+.app-layout .caixa-modal.caixa-modal-operacao * {
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.app-layout .caixa-modal.caixa-modal-operacao .caixa-modal-titulo strong {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: .2px;
+  text-transform: none;
+}
+
+.app-layout .caixa-page .caixa-resumo > div,
+.app-layout .resumo-caixa .resumo-caixa-tabelas dl > div {
+  padding: 6px 9px;
+}
+
+/* Um único padrão para todos os botões de fechar dos modais. */
+.app-layout .modal-fundo .janela-titulo button,
+.app-layout .mov-modal-fundo .mov-titulo-janela button,
+.app-layout .vendas-modal-fundo .vendas-titulo button,
+.app-layout .caixa-modal-fundo .caixa-modal-titulo button,
+.app-layout .pdv-modal-fundo .pdv-titulo button,
+.app-layout .dashboard-modal-fundo .fechamento-titulo-barra button {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  background: var(--zapas-muted-red);
+  color: var(--zapas-charcoal);
+  border: 2px solid var(--zapas-charcoal);
+  border-radius: 0;
+  box-sizing: border-box;
+  box-shadow: 3px 3px 0 var(--zapas-charcoal);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* O botão de detalhes é idêntico em Movimentações e Histórico de Vendas. */
+.app-layout .mov-acao,
+.app-layout .vendas-acao {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  background: #fffaf0;
+  color: var(--zapas-charcoal);
+  border: 2px solid var(--zapas-charcoal);
+  border-radius: 2px;
+  box-sizing: border-box;
+  box-shadow: 4px 4px 0 var(--zapas-charcoal);
+}
+
+.app-layout .mov-acao:hover,
+.app-layout .vendas-acao:hover {
+  background: var(--zapas-cream);
+  color: var(--zapas-red-dark);
+  border-color: var(--zapas-charcoal);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--zapas-charcoal);
+}
+
+.app-layout .mov-acao:active,
+.app-layout .vendas-acao:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--zapas-charcoal);
+}
+
+/* Blocos independentes de suprimentos e sangrias, sem molduras nos títulos. */
+.app-layout .resumo-caixa-movimentos,
+.app-layout .caixa-resumo-movimentos {
+  gap: 0;
+  border: 0;
+}
+
+.app-layout .resumo-caixa-movimentos > section,
+.app-layout .caixa-resumo-movimentos > section {
+  min-width: 0;
+}
+
+.app-layout .resumo-caixa-movimentos > section + section,
+.app-layout .caixa-resumo-movimentos > section + section {
+  border-left: 0;
+}
+
+.app-layout .resumo-caixa-grupo h3,
+.app-layout .caixa-resumo-grupo h3,
+.app-layout .resumo-caixa-movimentos h3,
+.app-layout .caixa-resumo-movimentos h3 {
+  margin: 0;
+  border: 0;
+}
+
+.app-layout .resumo-caixa-movimentos dl,
+.app-layout .caixa-resumo-movimentos dl {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.app-layout .resumo-caixa-movimentos dl > div,
+.app-layout .caixa-resumo-movimentos dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(92px, 1fr);
+  align-items: center;
+  border-bottom: 2px solid var(--zapas-charcoal);
+}
+
+.app-layout .resumo-caixa-movimentos dt,
+.app-layout .caixa-resumo-movimentos dt,
+.app-layout .resumo-caixa-movimentos dd,
+.app-layout .caixa-resumo-movimentos dd {
+  white-space: nowrap;
+}
+
+.app-layout .resumo-caixa-movimentos dt,
+.app-layout .caixa-resumo-movimentos dt {
+  font-size: 13px;
+}
+
+.app-layout .resumo-caixa-movimentos dd,
+.app-layout .caixa-resumo-movimentos dd {
+  justify-self: center;
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .app-layout .resumo-caixa-movimentos,
+  .app-layout .caixa-resumo-movimentos {
+    grid-template-columns: 1fr;
+  }
+
+  .app-layout .resumo-caixa-movimentos > section + section,
+  .app-layout .caixa-resumo-movimentos > section + section {
+    border-top: 0;
+    border-left: 0;
+  }
+}
+
+/* Resumos limpos: sem divisórias pretas dentro das tabelas. */
+.app-layout .resumo-caixa .resumo-caixa-tabelas dl > div,
+.app-layout .caixa-page .caixa-resumos dl > div,
+.app-layout .resumo-caixa .resumo-caixa-tabelas .total-vendas,
+.app-layout .caixa-page .caixa-resumos .total,
+.app-layout .resumo-caixa .resumo-caixa-tabelas .saldo-esperado,
+.app-layout .caixa-page .caixa-resumos .saldo-esperado {
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+}
+
+/* Remove a moldura remanescente do bloco de vendas. */
+.app-layout .resumo-caixa .resumo-vendas,
+.app-layout .caixa-page .caixa-resumo-vendas {
+  border: 0;
+  box-shadow: none;
+}
+
+/* O saldo mantém somente a separação horizontal, sem laterais. */
+.app-layout .resumo-caixa .resumo-saldo-esperado,
+.app-layout .caixa-page .caixa-resumo-saldo {
+  border-right: 0;
+  border-left: 0;
+  box-shadow: none;
+}
+
+/* Separadores finos somente abaixo das linhas de vendas. */
+.app-layout .resumo-caixa .resumo-vendas > div:not(:last-child),
+.app-layout .caixa-page .caixa-resumo-vendas > div:not(:last-child) {
+  border-bottom: 1px solid rgb(26 24 21 / 55%);
+}
+
+/* Divisória fina entre os blocos de suprimentos e sangrias. */
+.app-layout .resumo-caixa-movimentos > section + section,
+.app-layout .caixa-resumo-movimentos > section + section {
+  border-left: 1px solid rgb(26 24 21 / 65%);
+}
+
+@media (max-width: 620px) {
+  .app-layout .resumo-caixa-movimentos > section + section,
+  .app-layout .caixa-resumo-movimentos > section + section {
+    border-top: 1px solid rgb(26 24 21 / 65%);
+    border-left: 0;
+  }
+}
+
+/* Regra única do botão: conteúdo centralizado sem posicionamento absoluto. */
+.app-layout .painel-dashboard.resumo-caixa {
+  padding-bottom: 0;
+}
+
+.app-layout .resumo-caixa > .btn-fechar-caixa,
+.app-layout .resumo-caixa > .btn-fechar-caixa:hover,
+.app-layout .resumo-caixa > .btn-fechar-caixa:active {
+  position: static;
+  width: auto;
+  min-height: 50px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 13px 18px;
+  border: 0;
+  border-top: 3px solid var(--zapas-charcoal);
+  border-radius: 0;
+  box-sizing: border-box;
+  box-shadow: none;
+  transform: none;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.app-layout .resumo-caixa > .btn-fechar-caixa span,
+.app-layout .resumo-caixa > .btn-fechar-caixa svg {
+  position: static;
+  width: auto;
+  margin: 0;
+  transform: none;
+}
+
+.app-layout .resumo-caixa > .btn-fechar-caixa svg {
+  flex: 0 0 auto;
+}
+
+.app-layout .resumo-caixa > .btn-fechar-caixa:hover {
+  background: var(--zapas-red-dark);
+  color: #ffffff;
+}
+
+.app-layout .resumo-caixa > .btn-fechar-caixa:active {
+  box-shadow: inset 0 3px 0 rgb(0 0 0 / 24%);
+}
+
+/* Padrão único para o botão X de todos os modais do sistema. */
+.app-layout button.modal-fechar,
+.app-layout button.modal-fechar:hover,
+.app-layout button.modal-fechar:active {
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  flex: 0 0 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--zapas-charcoal);
+  border: 2px solid var(--zapas-charcoal);
+  border-radius: 0;
+  box-sizing: border-box;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app-layout button.modal-fechar {
+  background: var(--zapas-muted-red);
+  box-shadow: 3px 3px 0 var(--zapas-charcoal);
+}
+
+.app-layout button.modal-fechar:hover {
+  background: var(--zapas-red);
+  color: var(--zapas-paper);
+  box-shadow: 4px 4px 0 var(--zapas-charcoal);
+  transform: translate(-1px, -1px);
+}
+
+.app-layout button.modal-fechar:active {
+  background: var(--zapas-red-dark);
+  color: #ffffff;
+  box-shadow: 1px 1px 0 var(--zapas-charcoal);
+  transform: translate(2px, 2px);
+}
+
+.app-layout button.modal-fechar:focus-visible {
+  outline: 2px dotted var(--zapas-charcoal);
+  outline-offset: 3px;
+}
+
+.app-layout button.modal-fechar svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  pointer-events: none;
+}

@@ -267,7 +267,7 @@ function PDV() {
             {sucesso && (
                 <div className="pdv-modal-fundo">
                     <section className="pdv-sucesso" role="dialog" aria-modal="true" aria-labelledby="pdv-sucesso-titulo">
-                        <div className="pdv-titulo"><strong id="pdv-sucesso-titulo">Venda concluída</strong><button type="button" onClick={() => setSucesso(null)}><X size={16}/></button></div>
+                        <div className="pdv-titulo"><strong id="pdv-sucesso-titulo">Venda concluída</strong><button className="modal-fechar" type="button" onClick={() => setSucesso(null)} aria-label="Fechar"><X size={16}/></button></div>
                         <CheckCircle2 size={58}/>
                         <h2>Venda registrada com sucesso!</h2>
                         <p>Venda: <strong>#{String(sucesso.id).padStart(4, "0")}</strong> · Caixa <strong>#{sucesso.cashRegisterId}</strong></p>

@@ -1,8 +1,8 @@
 import "./Dashboard.css";
 import { AlertTriangle, ChartNoAxesCombined, Package, PackageOpen, ShoppingBag, Wallet, WalletCards, Warehouse } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
-import { getOpenCashRegister, getProducts, getSales } from "../../../data/inventoryStore";
+import { useEffect, useState } from "react";
+import { getCashRegisterSummary, getOpenCashRegister, getProducts, getSales } from "../../../data/inventoryStore";
 
 const paymentLabels = {
     PIX: "PIX",
@@ -54,19 +54,9 @@ function Dashboard() {
         };
     }, []);
 
-    const resumo = useMemo(() => {
-        const summary = { totalCash: 0, totalDebit: 0, totalCredit: 0, totalPix: 0, totalAmount: 0, salesCount: 0 };
-        if (!caixa) return summary;
-        vendas.filter((venda) => venda.cashRegisterId === caixa.id).forEach((venda) => {
-            if (venda.paymentMethod === "PIX") summary.totalPix += venda.total;
-            if (venda.paymentMethod === "CASH") summary.totalCash += venda.total;
-            if (venda.paymentMethod === "DEBIT_CARD") summary.totalDebit += venda.total;
-            if (venda.paymentMethod === "CREDIT_CARD") summary.totalCredit += venda.total;
-            summary.totalAmount += venda.total;
-            summary.salesCount += 1;
-        });
-        return summary;
-    }, [caixa, vendas]);
+    const resumo = caixa
+        ? getCashRegisterSummary(caixa.id)
+        : { totalCash: 0, totalDebit: 0, totalCredit: 0, totalPix: 0, totalAmount: 0, salesCount: 0, supplies: 0, withdrawals: 0, expectedCashBalance: 0 };
     const vendasHoje = vendas.filter((venda) => new Date(venda.createdAt).toDateString() === new Date().toDateString());
     const faturamentoHoje = vendasHoje.reduce((total, venda) => total + venda.total, 0);
     const estoqueTotal = produtos.reduce((total, produto) => total + produto.stockQuantity, 0);
@@ -163,13 +153,35 @@ function Dashboard() {
 
                 <article className="painel-dashboard resumo-caixa">
                     <h2>Resumo do caixa atual</h2>
-                    <dl>
-                        <div><dt>Vendas em dinheiro</dt><dd className="valor-dinheiro">{moeda(resumo.totalCash)}</dd></div>
-                        <div><dt>Vendas no cartão de débito</dt><dd className="valor-debito">{moeda(resumo.totalDebit)}</dd></div>
-                        <div><dt>Vendas no cartão de crédito</dt><dd className="valor-credito">{moeda(resumo.totalCredit)}</dd></div>
-                        <div><dt>Vendas via PIX</dt><dd className="valor-pix">{moeda(resumo.totalPix)}</dd></div>
-                        <div className="total-vendas"><dt>Total de vendas</dt><dd>{moeda(resumo.totalAmount)}</dd></div>
-                    </dl>
+                    <div className="resumo-caixa-tabelas">
+                        <section className="resumo-caixa-grupo">
+                            <h3>Vendas</h3>
+                            <dl className="resumo-vendas">
+                                <div><dt>Vendas em dinheiro</dt><dd className="valor-dinheiro">{moeda(resumo.totalCash)}</dd></div>
+                                <div><dt>Vendas no cartão de débito</dt><dd className="valor-debito">{moeda(resumo.totalDebit)}</dd></div>
+                                <div><dt>Vendas no cartão de crédito</dt><dd className="valor-credito">{moeda(resumo.totalCredit)}</dd></div>
+                                <div><dt>Vendas via PIX</dt><dd className="valor-pix">{moeda(resumo.totalPix)}</dd></div>
+                                <div className="total-vendas"><dt>Total de vendas</dt><dd>{moeda(resumo.totalAmount)}</dd></div>
+                            </dl>
+                        </section>
+                        <div className="resumo-caixa-movimentos">
+                            <section className="resumo-caixa-grupo resumo-caixa-suprimentos">
+                                <h3>Suprimentos</h3>
+                                <dl>
+                                    <div><dt>Total registrado</dt><dd className="valor-suprimento">+ {moeda(resumo.supplies)}</dd></div>
+                                </dl>
+                            </section>
+                            <section className="resumo-caixa-grupo resumo-caixa-sangrias">
+                                <h3>Sangrias</h3>
+                                <dl>
+                                    <div><dt>Total registrado</dt><dd className="valor-sangria">− {moeda(resumo.withdrawals)}</dd></div>
+                                </dl>
+                            </section>
+                        </div>
+                        <dl className="resumo-saldo-esperado">
+                            <div className="saldo-esperado"><dt>Saldo esperado em dinheiro</dt><dd>{moeda(resumo.expectedCashBalance)}</dd></div>
+                        </dl>
+                    </div>
                     <Link to="/caixa" className="btn-fechar-caixa"><Wallet size={18}/><span>{caixaAberto ? "Gerenciar Caixa" : "Abrir Caixa"}</span></Link>
                 </article>
             </section>

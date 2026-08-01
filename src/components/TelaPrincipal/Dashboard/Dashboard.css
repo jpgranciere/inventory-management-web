@@ -269,6 +269,40 @@
     flex-direction: column;
 }
 
+.resumo-caixa-tabelas{
+    display: grid;
+    gap: 9px;
+}
+
+.resumo-caixa-movimentos{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.resumo-caixa-grupo h3{
+    padding: 5px 8px;
+    background: #dfcfb3;
+    border: 2px solid #1a1815;
+    border-bottom: 0;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.resumo-caixa-suprimentos h3{
+    background: #c8ccb0;
+}
+
+.resumo-caixa-sangrias h3{
+    background: #e1a196;
+}
+
+.resumo-saldo-esperado{
+    margin: 0;
+}
+
 .lista-estoque-baixo{
     display: flex;
     flex-direction: column;
@@ -492,9 +526,9 @@
 
 .resumo-caixa dl{
     display: flex;
-    flex: 1;
+    flex: 0 0 auto;
     flex-direction: column;
-    padding: 6px 10px;
+    padding: 0 9px;
     background: #FFFFFF;
     border: 2px solid;
     border-color: #808080 #FFFFFF #FFFFFF #808080;
@@ -504,7 +538,7 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 8px 0;
+    padding: 6px 0;
     border-bottom: 1px dotted #404040;
 }
 
@@ -529,11 +563,31 @@
     color: #6A0DAD;
 }
 
+.valor-suprimento{
+    color: #4d5930;
+}
+
+.valor-sangria{
+    color: #8f1e12;
+}
+
 .resumo-caixa .total-vendas{
-    margin-top: 4px;
+    margin: 0 -9px;
+    padding: 7px 9px;
+    background: #dfcfb3;
+    border-top: 3px solid #000000;
+    border-bottom: 0;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.resumo-caixa .saldo-esperado{
+    margin: 0 -9px;
+    padding: 7px 9px;
+    background: #dfcfb3;
     border-top: 3px double #000000;
     border-bottom: 0;
-    font-size: 17px;
+    font-size: 14px;
     font-weight: 900;
 }
 
@@ -860,6 +914,10 @@
     .resumo-caixa dl > div{
         flex-wrap: wrap;
         gap: 4px 12px;
+    }
+
+    .resumo-caixa-movimentos{
+        grid-template-columns: 1fr;
     }
 
     .caixa-fechado-info{

@@ -249,7 +249,7 @@ function Movimentacoes() {
                     <section className="mov-modal" role="dialog" aria-modal="true" aria-labelledby="mov-modal-titulo">
                         <div className="mov-titulo-janela">
                             <strong id="mov-modal-titulo">Nova movimentação</strong>
-                            <button type="button" onClick={fecharModal} aria-label="Fechar"><X size={16}/></button>
+                            <button className="modal-fechar" type="button" onClick={fecharModal} aria-label="Fechar"><X size={16}/></button>
                         </div>
                         <form onSubmit={registrarMovimentacao}>
                             <fieldset>
@@ -302,7 +302,7 @@ function Movimentacoes() {
                     <section className="mov-detalhe-modal" role="dialog" aria-modal="true" aria-labelledby="mov-detalhe-titulo">
                         <div className="mov-titulo-janela">
                             <strong id="mov-detalhe-titulo"><History size={17}/> Detalhes da movimentação</strong>
-                            <button type="button" onClick={() => setDetalhe(null)} aria-label="Fechar"><X size={16}/></button>
+                            <button className="modal-fechar" type="button" onClick={() => setDetalhe(null)} aria-label="Fechar"><X size={16}/></button>
                         </div>
                         <div className={`mov-detalhe-destaque ${detalhe.movementType === "ENTRY" ? "entrada" : "saida"}`}>
                             <span className="mov-detalhe-icone" aria-hidden="true">

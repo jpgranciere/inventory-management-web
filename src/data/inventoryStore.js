@@ -3,6 +3,7 @@ const STORAGE_KEYS = {
     sales: "inventory-manager:sales",
     stockMovements: "inventory-manager:stock-movements",
     cashRegisters: "inventory-manager:cash-registers",
+    cashTransactions: "inventory-manager:cash-transactions",
     cashClosings: "inventory-manager:cash-closings"
 };
 
@@ -182,14 +183,19 @@ export function openCashRegister(openingBalance) {
 }
 
 export function getCashRegisterSummary(cashRegisterId) {
+    const cashRegister = getCashRegisters().find((item) => item.id === cashRegisterId);
     const registerSales = getSales().filter((sale) => sale.cashRegisterId === cashRegisterId);
+    const transactions = getCashTransactions(cashRegisterId);
     const summary = {
         totalPix: 0,
         totalCash: 0,
         totalDebit: 0,
         totalCredit: 0,
         totalAmount: 0,
-        salesCount: registerSales.length
+        salesCount: registerSales.length,
+        supplies: 0,
+        withdrawals: 0,
+        expectedCashBalance: 0
     };
 
     registerSales.forEach((sale) => {
@@ -200,10 +206,68 @@ export function getCashRegisterSummary(cashRegisterId) {
         summary.totalAmount += sale.total;
     });
 
+    transactions.forEach((transaction) => {
+        if (transaction.type === "SUPPLY") summary.supplies += transaction.amount;
+        if (transaction.type === "WITHDRAWAL") summary.withdrawals += transaction.amount;
+    });
+
+    summary.expectedCashBalance = (cashRegister?.openingBalance || 0)
+        + summary.totalCash
+        + summary.supplies
+        - summary.withdrawals;
+
     Object.keys(summary).forEach((key) => {
         if (key !== "salesCount") summary[key] = roundMoney(summary[key]);
     });
     return summary;
+}
+
+export function getCashTransactions(cashRegisterId = null) {
+    const transactions = readStorage(STORAGE_KEYS.cashTransactions, []);
+    return cashRegisterId === null
+        ? transactions
+        : transactions.filter((transaction) => transaction.cashRegisterId === cashRegisterId);
+}
+
+export function registerCashTransaction({ cashTransactionType, amount, reason }) {
+    const cashRegister = getOpenCashRegister();
+    if (!cashRegister) {
+        throw new InventoryError("CASH_REGISTER_NOT_OPEN", "Não existe um caixa aberto.");
+    }
+    if (!["SUPPLY", "WITHDRAWAL"].includes(cashTransactionType)) {
+        throw new InventoryError("INVALID_CASH_TRANSACTION_TYPE", "Selecione uma operação de caixa válida.");
+    }
+
+    const normalizedAmount = roundMoney(amount);
+    if (!Number.isFinite(normalizedAmount) || normalizedAmount < 0.01) {
+        throw new InventoryError("INVALID_CASH_TRANSACTION_AMOUNT", "Informe um valor mínimo de R$ 0,01.");
+    }
+
+    const normalizedReason = reason?.trim() || "";
+    if (!normalizedReason) {
+        throw new InventoryError("CASH_TRANSACTION_REASON_REQUIRED", "Informe o motivo da operação.");
+    }
+    if (normalizedReason.length > 255) {
+        throw new InventoryError("CASH_TRANSACTION_REASON_TOO_LONG", "O motivo deve ter no máximo 255 caracteres.");
+    }
+
+    const summary = getCashRegisterSummary(cashRegister.id);
+    if (cashTransactionType === "WITHDRAWAL" && normalizedAmount > summary.expectedCashBalance) {
+        throw new InventoryError("INSUFFICIENT_CASH_BALANCE", "Saldo insuficiente para realizar a sangria.");
+    }
+
+    const transactions = getCashTransactions();
+    const transaction = {
+        id: nextId(transactions),
+        cashRegisterId: cashRegister.id,
+        type: cashTransactionType,
+        amount: normalizedAmount,
+        reason: normalizedReason,
+        createdAt: new Date().toISOString()
+    };
+
+    writeStorage(STORAGE_KEYS.cashTransactions, [transaction, ...transactions]);
+    return transaction;
 }
 
 export function registerSale({ items, paymentMethod, amountPaid }) {
@@ -286,10 +350,6 @@ export function closeCashRegister(cashRegisterId) {
     }
 
     const summary = getCashRegisterSummary(cashRegisterId);
-    if (!summary.salesCount) {
-        throw new InventoryError("SALES_NOT_FOUND", "Não existem vendas para fechar este caixa.");
-    }
-
     const closedAt = new Date().toISOString();
     const updatedRegisters = cashRegisters.map((item) => item.id === cashRegisterId
         ? { ...item, cashRegisterStatus: "CLOSED", closedAt }
@@ -300,6 +360,7 @@ export function closeCashRegister(cashRegisterId) {
         cashRegisterId,
         referenceDate: cashRegister.openedAt.slice(0, 10),
         closedAt,
+        openingBalance: cashRegister.openingBalance,
         ...summary,
         cashRegisterStatus: "CLOSED"
     };

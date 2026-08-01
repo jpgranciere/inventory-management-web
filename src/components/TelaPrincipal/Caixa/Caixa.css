@@ -50,15 +50,21 @@
 .caixa-conteudo { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .75fr); gap: 14px; margin-top: 14px; }
 .caixa-janela { min-width: 0; padding: 10px; background: #c0c0c0; border: 3px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 4px 4px 0 #000; }
 .caixa-janela > h2 { margin: -10px -10px 10px; padding: 6px 8px; background: #000080; color: #fff; font-size: 14px; }
-.caixa-resumo { padding: 5px 10px; background: #fff; border: 2px solid; border-color: #404040 #fff #fff #404040; }
-.caixa-resumo > div, .caixa-modal-resumo > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px dotted #808080; }
+.caixa-resumos { display: grid; gap: 9px; }
+.caixa-resumo-movimentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.caixa-resumo-grupo h3 { padding: 5px 8px; background: #dfcfb3; border: 2px solid #1a1815; border-bottom: 0; font-size: 11px; font-weight: 900; letter-spacing: .7px; text-transform: uppercase; }
+.caixa-resumo-suprimentos h3 { background: #c8ccb0; }
+.caixa-resumo-sangrias h3 { background: #e1a196; }
+.caixa-resumo { padding: 0 9px; background: #fff; border: 2px solid; border-color: #404040 #fff #fff #404040; }
+.caixa-resumo > div, .caixa-modal-resumo > div { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-bottom: 1px dotted #808080; }
 .caixa-resumo dd, .caixa-modal-resumo dd { flex-shrink: 0; font-weight: 900; }
 .caixa-resumo .dinheiro { color: #008000; }
-.caixa-resumo .total { margin-top: 3px; border-top: 3px double #000; border-bottom: 0; font-size: 17px; font-weight: 900; }
+.caixa-resumo .total { margin: 0; padding: 7px 9px; background: #dfcfb3; border-top: 3px solid #000; border-bottom: 0; font-size: 15px; font-weight: 900; }
 .caixa-operacao { display: flex; flex-direction: column; }
 .caixa-historico { margin-top: 14px; }
 .caixa-historico-tabela { overflow-x: auto; background: #fff; border: 2px solid; border-color: #404040 #fff #fff #404040; }
-.caixa-historico table { width: 100%; min-width: 1050px; border-collapse: collapse; font-size: 12px; }
+.caixa-historico table { width: 100%; min-width: 1320px; border-collapse: collapse; font-size: 12px; }
+.caixa-transacoes table { min-width: 720px; }
 .caixa-historico th { padding: 7px 8px; background: #000080; color: #fff; border-right: 1px solid #fff; text-align: left; white-space: nowrap; }
 .caixa-historico td { padding: 8px; border-right: 1px solid #c0c0c0; border-bottom: 1px solid #808080; white-space: nowrap; }
 .caixa-historico tbody tr:nth-child(even) { background: #ededed; }
@@ -69,6 +75,13 @@
 .caixa-historico-status.divergente { background: #ffd9d9; color: #900000; }
 .caixa-historico-status.fechado { background: #e0e0e0; color: #333; }
 .caixa-historico-vazio { height: 70px; color: #555; text-align: center; }
+.caixa-transacao-motivo { width: 100%; white-space: normal !important; }
+.caixa-transacao-tipo { display: inline-block; padding: 4px 7px; border: 2px solid #000; box-shadow: 2px 2px 0 #000; font-size: 10px; font-weight: 900; }
+.caixa-transacao-tipo.suprimento { background: #9da57b; color: #1a1815; }
+.caixa-transacao-tipo.sangria { background: #d28b7f; color: #561b14; }
+.caixa-resumo .suprimento, .caixa-modal-resumo .suprimento, .caixa-historico td.suprimento { color: #4d5930; font-weight: 900; }
+.caixa-resumo .sangria, .caixa-modal-resumo .sangria, .caixa-historico td.sangria { color: #8f1e12; font-weight: 900; }
+.caixa-resumo .saldo-esperado { margin: 0; padding: 7px 9px; background: #dfcfb3; border-top: 3px double #000; border-bottom: 0; font-size: 14px; font-weight: 900; }
 .caixa-aviso { display: flex; align-items: center; gap: 10px; padding: 10px; background: #ffffc7; border: 2px solid #808000; font-size: 12px; font-weight: 700; }
 .caixa-aviso svg { flex-shrink: 0; color: #a07000; }
 
@@ -76,6 +89,10 @@
 .caixa-botao { width: 100%; margin-top: auto; }
 .caixa-botao.primario { background: #000080; color: #fff; border-color: #5a5aff #000040 #000040 #5a5aff; }
 .caixa-botao.abrir { background: #008000; color: #fff; border-color: #60d060 #004000 #004000 #60d060; }
+.caixa-operacoes-fluxo { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 12px; }
+.caixa-operacoes-fluxo .caixa-botao { margin-top: 0; }
+.caixa-botao.suprimento { background: #9da57b; color: #1a1815; }
+.caixa-botao.sangria { background: #d28b7f; color: #561b14; }
 .caixa-abertura-form { display: flex; flex: 1; flex-direction: column; gap: 12px; }
 .caixa-abertura-form p { font-size: 12px; }
 .caixa-abertura-form label, .caixa-campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 800; }
@@ -87,15 +104,24 @@
 .caixa-modal-fundo { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px; background: rgb(0 0 0 / 55%); }
 .caixa-modal { width: min(520px, 100%); max-height: calc(100vh - 36px); overflow-y: auto; background: #c0c0c0; border: 3px solid #000; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #808080, 6px 6px 0 #000; }
 .caixa-modal-titulo { min-height: 33px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 7px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: #fff; border-bottom: 2px solid #000; }
-.caixa-modal-titulo button { width: 24px; height: 22px; display: grid; place-items: center; padding: 0; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; }
+.caixa-modal-titulo button { width: 24px; height: 22px; display: grid; place-items: center; padding: 0; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; cursor: pointer; }
 .caixa-modal form { padding: 12px; }
 .caixa-modal fieldset { margin-top: 12px; padding: 10px; border: 2px groove #fff; }
 .caixa-modal legend { padding: 0 5px; font-size: 13px; font-weight: 900; }
 .caixa-modal-resumo { background: #fff; border: 2px solid; border-color: #404040 #fff #fff #404040; }
+.caixa-modal-resumos { display: grid; gap: 9px; }
+.caixa-modal-movimentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .caixa-modal-resumo > div { padding: 6px 8px; }
 .caixa-modal-resumo > div:last-child { border-bottom: 0; }
 .caixa-campo { margin-top: 11px; }
 .caixa-campo textarea { resize: vertical; }
+.caixa-campo small { align-self: flex-end; font-size: 10px; }
+.caixa-operacao-identidade { display: flex; align-items: center; gap: 11px; padding: 10px; border: 3px solid #1a1815; box-shadow: 4px 4px 0 #1a1815; }
+.caixa-operacao-identidade > div { display: flex; flex-direction: column; gap: 2px; }
+.caixa-operacao-identidade span { font-size: 12px; }
+.caixa-operacao-identidade.suprimento { background: #c8ccb0; }
+.caixa-operacao-identidade.sangria { background: #e1a196; }
+.caixa-modal-erro { display: flex; align-items: center; gap: 7px; margin-top: 12px; padding: 8px; background: #e1a196; color: #561b14; border: 2px solid #1a1815; font-size: 12px; font-weight: 900; }
 .caixa-diferenca { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 7px 9px; border: 1px solid; font-size: 13px; font-weight: 900; }
 .caixa-diferenca.correta { background: #d9ffd9; color: #006000; border-color: #008000; }
 .caixa-diferenca.divergente { background: #ffd9d9; color: #900000; border-color: #900000; }
@@ -116,6 +142,8 @@
     .caixa-status-painel { grid-template-columns: auto 1fr; }
     .caixa-status-selo { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
     .caixa-indicadores { grid-template-columns: 1fr; }
+    .caixa-operacoes-fluxo { grid-template-columns: 1fr; }
+    .caixa-resumo-movimentos, .caixa-modal-movimentos { grid-template-columns: 1fr; }
     .caixa-modal-acoes { align-items: stretch; flex-direction: column-reverse; }
 }
 
