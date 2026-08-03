@@ -4067,7 +4067,8 @@ textarea:focus {
 .app-layout .resumo-caixa-movimentos dl > div,
 .app-layout .caixa-resumo-movimentos dl > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(92px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
   align-items: center;
   border-bottom: 2px solid var(--zapas-charcoal);
 }
