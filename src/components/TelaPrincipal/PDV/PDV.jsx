@@ -12,35 +12,55 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { findProductByCode, getOpenCashRegister, registerSale } from "../../../data/inventoryStore";
-import { converterCampoMonetario, formatarCampoMonetario } from "../../../utils/moneyInput";
+import {
+    converterCampoMonetario,
+    formatarCampoMonetario,
+    formatarValorParaCampo
+} from "../../../utils/moneyInput";
 
-const pagamentos = [
+const formasPagamento = [
     { value: "PIX", label: "PIX", icon: QrCode },
     { value: "DEBIT_CARD", label: "Débito", icon: CreditCard },
     { value: "CREDIT_CARD", label: "Crédito", icon: CreditCard },
     { value: "CASH", label: "Dinheiro", icon: Banknote }
 ];
 
-function moeda(valor) {
+const rotulosPagamento = Object.fromEntries(formasPagamento.map(({ value, label }) => [value, label]));
+
+function moeda(valor = 0) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
+}
+
+function paraCentavos(valor) {
+    return Math.round(Number(valor || 0) * 100);
 }
 
 function PDV() {
     const leitorRef = useRef(null);
+    const proximoPagamentoId = useRef(1);
     const [caixa, setCaixa] = useState(getOpenCashRegister);
     const [codigoBarras, setCodigoBarras] = useState("");
     const [carrinho, setCarrinho] = useState([]);
-    const [pagamento, setPagamento] = useState("PIX");
-    const [valorRecebido, setValorRecebido] = useState("0,00");
+    const [pagamentosVenda, setPagamentosVenda] = useState([]);
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState(null);
     const [ultimoProduto, setUltimoProduto] = useState(null);
     const caixaAberto = Boolean(caixa);
 
     const total = carrinho.reduce((soma, item) => soma + item.price * item.quantity, 0);
+    const totalCentavos = paraCentavos(total);
     const quantidadeItens = carrinho.reduce((soma, item) => soma + item.quantity, 0);
-    const recebido = pagamento === "CASH" ? converterCampoMonetario(valorRecebido) : total;
-    const troco = Math.max(0, recebido - total);
+    const distribuidoCentavos = pagamentosVenda.reduce(
+        (soma, pagamento) => soma + paraCentavos(converterCampoMonetario(pagamento.amount)),
+        0
+    );
+    const diferencaCentavos = totalCentavos - distribuidoCentavos;
+    const trocoCentavos = pagamentosVenda.reduce((soma, pagamento) => {
+        if (pagamento.paymentMethod !== "CASH") return soma;
+        const valor = paraCentavos(converterCampoMonetario(pagamento.amount));
+        const recebido = paraCentavos(converterCampoMonetario(pagamento.amountReceived));
+        return soma + Math.max(0, recebido - valor);
+    }, 0);
 
     useEffect(() => {
         function sincronizarCaixa() {
@@ -54,6 +74,22 @@ function PDV() {
             window.removeEventListener("inventory-manager:change", sincronizarCaixa);
         };
     }, []);
+
+    useEffect(() => {
+        setPagamentosVenda((lista) => {
+            if (totalCentavos === 0) return [];
+            if (lista.length !== 1) return lista;
+            const valor = formatarValorParaCampo(total);
+            return lista.map((pagamento) => ({
+                ...pagamento,
+                amount: valor,
+                amountReceived: pagamento.paymentMethod === "CASH"
+                    && paraCentavos(converterCampoMonetario(pagamento.amountReceived)) > totalCentavos
+                    ? pagamento.amountReceived
+                    : valor
+            }));
+        });
+    }, [total, totalCentavos]);
 
     function adicionarProduto(produto) {
         setErro("");
@@ -124,11 +160,80 @@ function PDV() {
         setErro("");
     }
 
+    function adicionarPagamento(paymentMethod) {
+        if (pagamentosVenda.some((pagamento) => pagamento.paymentMethod === paymentMethod)) return;
+
+        const restante = Math.max(0, totalCentavos - distribuidoCentavos) / 100;
+        const valorInicial = formatarValorParaCampo(pagamentosVenda.length ? restante : total);
+        setPagamentosVenda((lista) => [...lista, {
+            id: proximoPagamentoId.current++,
+            paymentMethod,
+            amount: valorInicial,
+            amountReceived: valorInicial
+        }]);
+        setErro("");
+    }
+
+    function removerPagamento(id) {
+        setPagamentosVenda((lista) => {
+            const restante = lista.filter((pagamento) => pagamento.id !== id);
+            if (restante.length !== 1) return restante;
+            const valor = formatarValorParaCampo(total);
+            const pagamento = restante[0];
+            return [{
+                ...pagamento,
+                amount: valor,
+                amountReceived: pagamento.paymentMethod === "CASH"
+                    && paraCentavos(converterCampoMonetario(pagamento.amountReceived)) > totalCentavos
+                    ? pagamento.amountReceived
+                    : valor
+            }];
+        });
+        setErro("");
+    }
+
+    function atualizarPagamento(id, campo, entrada) {
+        const valorFormatado = formatarCampoMonetario(entrada);
+        setPagamentosVenda((lista) => lista.map((pagamento) => {
+            if (pagamento.id !== id) return pagamento;
+            if (campo === "amountReceived") return { ...pagamento, amountReceived: valorFormatado };
+
+            const recebimentoAcompanhavaValor = pagamento.amountReceived === pagamento.amount;
+            return {
+                ...pagamento,
+                amount: valorFormatado,
+                amountReceived: pagamento.paymentMethod !== "CASH" || recebimentoAcompanhavaValor
+                    ? valorFormatado
+                    : pagamento.amountReceived
+            };
+        }));
+        setErro("");
+    }
+
+    function aplicarRestante(id) {
+        setPagamentosVenda((lista) => {
+            const outrosCentavos = lista.reduce((soma, pagamento) => pagamento.id === id
+                ? soma
+                : soma + paraCentavos(converterCampoMonetario(pagamento.amount)), 0);
+            const valor = formatarValorParaCampo(Math.max(0, totalCentavos - outrosCentavos) / 100);
+            return lista.map((pagamento) => pagamento.id === id
+                ? {
+                    ...pagamento,
+                    amount: valor,
+                    amountReceived: pagamento.paymentMethod === "CASH"
+                        && paraCentavos(converterCampoMonetario(pagamento.amountReceived)) > paraCentavos(converterCampoMonetario(valor))
+                        ? pagamento.amountReceived
+                        : valor
+                }
+                : pagamento);
+        });
+        setErro("");
+    }
+
     function cancelarVenda() {
         setCarrinho([]);
         setCodigoBarras("");
-        setPagamento("PIX");
-        setValorRecebido("0,00");
+        setPagamentosVenda([]);
         setErro("");
         setUltimoProduto(null);
     }
@@ -142,16 +247,42 @@ function PDV() {
             setErro("Adicione pelo menos um produto ao carrinho.");
             return;
         }
-        if (pagamento === "CASH" && recebido < total) {
-            setErro(`Valor insuficiente. Faltam ${moeda(total - recebido)}.`);
+        if (!pagamentosVenda.length) {
+            setErro("Selecione pelo menos uma forma de pagamento.");
+            return;
+        }
+        if (pagamentosVenda.some((pagamento) => converterCampoMonetario(pagamento.amount) <= 0)) {
+            setErro("Cada pagamento precisa ter um valor maior que zero.");
+            return;
+        }
+        if (diferencaCentavos !== 0) {
+            setErro(diferencaCentavos > 0
+                ? `Ainda faltam ${moeda(diferencaCentavos / 100)} para distribuir.`
+                : `Os pagamentos excedem o total em ${moeda(Math.abs(diferencaCentavos) / 100)}.`);
+            return;
+        }
+
+        const dinheiroInvalido = pagamentosVenda.find((pagamento) => pagamento.paymentMethod === "CASH"
+            && paraCentavos(converterCampoMonetario(pagamento.amountReceived)) < paraCentavos(converterCampoMonetario(pagamento.amount)));
+        if (dinheiroInvalido) {
+            const falta = converterCampoMonetario(dinheiroInvalido.amount) - converterCampoMonetario(dinheiroInvalido.amountReceived);
+            setErro(`Valor em dinheiro insuficiente. Faltam ${moeda(falta)}.`);
             return;
         }
 
         try {
             const venda = registerSale({
                 items: carrinho.map((item) => ({ productId: item.id, quantity: item.quantity })),
-                paymentMethod: pagamento,
-                amountPaid: recebido
+                paymentsRequests: pagamentosVenda.map((pagamento) => {
+                    const amount = converterCampoMonetario(pagamento.amount);
+                    return {
+                        paymentMethod: pagamento.paymentMethod,
+                        amount,
+                        amountReceived: pagamento.paymentMethod === "CASH"
+                            ? converterCampoMonetario(pagamento.amountReceived)
+                            : amount
+                    };
+                })
             });
             setSucesso(venda);
             cancelarVenda();
@@ -237,28 +368,85 @@ function PDV() {
                     </div>
 
                     <div className="pdv-pagamento">
-                        <h2>3. Forma de pagamento</h2>
+                        <div className="pdv-pagamento-cabecalho"><h2>3. Pagamentos</h2><span>DIVISÃO AUTORIZADA</span></div>
+                        <p className="pdv-pagamento-instrucao">Selecione uma ou mais formas. Cada método pode ser usado uma única vez.</p>
                         <div className="pdv-pagamento-opcoes">
-                            {pagamentos.map(({ value, label, icon: Icon }) => (
-                                <button key={value} className={pagamento === value ? "selecionado" : ""} type="button" onClick={() => { setPagamento(value); setErro(""); }}>
-                                    <Icon size={20}/><span>{label}</span>
-                                </button>
-                            ))}
+                            {formasPagamento.map(({ value, label, icon: Icon }) => {
+                                const selecionado = pagamentosVenda.some((pagamento) => pagamento.paymentMethod === value);
+                                return (
+                                    <button
+                                        key={value}
+                                        className={selecionado ? "selecionado" : ""}
+                                        type="button"
+                                        onClick={() => adicionarPagamento(value)}
+                                        disabled={selecionado || !carrinho.length}
+                                        aria-pressed={selecionado}
+                                    >
+                                        <Icon size={20}/><span>{label}</span>{selecionado && <small>ADICIONADO</small>}
+                                    </button>
+                                );
+                            })}
                         </div>
-                        {pagamento === "CASH" && (
-                            <label className="pdv-recebido"><span>Valor recebido</span><div><strong>R$</strong><input inputMode="numeric" value={valorRecebido} onChange={(evento) => { setValorRecebido(formatarCampoMonetario(evento.target.value)); setErro(""); }} placeholder="0,00"/></div></label>
+
+                        {pagamentosVenda.length > 0 && (
+                            <div className="pdv-pagamentos-lista">
+                                {pagamentosVenda.map((pagamento, indice) => {
+                                    const forma = formasPagamento.find((item) => item.value === pagamento.paymentMethod);
+                                    const Icon = forma.icon;
+                                    const amount = converterCampoMonetario(pagamento.amount);
+                                    const amountReceived = converterCampoMonetario(pagamento.amountReceived);
+                                    const trocoPagamento = pagamento.paymentMethod === "CASH" ? Math.max(0, amountReceived - amount) : 0;
+                                    return (
+                                        <article className={`pdv-pagamento-linha ${pagamento.paymentMethod.toLowerCase()}`} key={pagamento.id}>
+                                            <header>
+                                                <span className="pdv-pagamento-indice">{String(indice + 1).padStart(2, "0")}</span>
+                                                <Icon size={18}/>
+                                                <strong>{forma.label}</strong>
+                                                <button type="button" onClick={() => removerPagamento(pagamento.id)} aria-label={`Remover pagamento em ${forma.label}`}><X size={15}/></button>
+                                            </header>
+                                            <div className="pdv-pagamento-campos">
+                                                <label>
+                                                    <span>Valor destinado</span>
+                                                    <div><strong>R$</strong><input inputMode="numeric" value={pagamento.amount} onChange={(evento) => atualizarPagamento(pagamento.id, "amount", evento.target.value)} aria-label={`Valor destinado a ${forma.label}`}/></div>
+                                                </label>
+                                                {pagamento.paymentMethod === "CASH" ? (
+                                                    <label>
+                                                        <span>Valor recebido</span>
+                                                        <div><strong>R$</strong><input inputMode="numeric" value={pagamento.amountReceived} onChange={(evento) => atualizarPagamento(pagamento.id, "amountReceived", evento.target.value)} aria-label="Valor recebido em dinheiro"/></div>
+                                                    </label>
+                                                ) : (
+                                                    <div className="pdv-recebido-fixo"><span>Valor recebido</span><strong>{moeda(amount)}</strong><small>EXATO</small></div>
+                                                )}
+                                            </div>
+                                            <footer>
+                                                <button type="button" onClick={() => aplicarRestante(pagamento.id)}>Aplicar restante</button>
+                                                {pagamento.paymentMethod === "CASH" && <span>Troco deste pagamento: <strong>{moeda(trocoPagamento)}</strong></span>}
+                                            </footer>
+                                        </article>
+                                    );
+                                })}
+                            </div>
                         )}
+
+                        <div className={`pdv-rateio-status ${diferencaCentavos === 0 && pagamentosVenda.length ? "fechado" : diferencaCentavos < 0 ? "excedente" : "pendente"}`}>
+                            <div><span>Distribuído</span><strong>{moeda(distribuidoCentavos / 100)}</strong></div>
+                            <div>
+                                <span>{diferencaCentavos < 0 ? "Excedente" : "A distribuir"}</span>
+                                <strong>{moeda(Math.abs(diferencaCentavos) / 100)}</strong>
+                            </div>
+                            <b>{diferencaCentavos === 0 && pagamentosVenda.length ? "RATEIO FECHADO" : "RATEIO PENDENTE"}</b>
+                        </div>
                     </div>
 
                     <div className="pdv-resumo-final">
                         <div className="pdv-totais">
                             <div><span>Subtotal</span><strong>{moeda(total)}</strong></div>
-                            {pagamento === "CASH" && <div><span>Troco</span><strong className="pdv-troco">{moeda(troco)}</strong></div>}
+                            {trocoCentavos > 0 && <div><span>Troco total</span><strong className="pdv-troco">{moeda(trocoCentavos / 100)}</strong></div>}
                             <div className="pdv-total"><span>TOTAL</span><strong>{moeda(total)}</strong></div>
                         </div>
                         <div className="pdv-acoes">
                             <button className="pdv-button cancelar" type="button" onClick={cancelarVenda} disabled={!carrinho.length}><X size={17}/> Cancelar</button>
-                            <button className="pdv-button finalizar" type="button" onClick={finalizarVenda} disabled={!caixaAberto}><CheckCircle2 size={19}/> {caixaAberto ? "Finalizar venda" : "Caixa fechado"}</button>
+                            <button className="pdv-button finalizar" type="button" onClick={finalizarVenda} disabled={!caixaAberto || !carrinho.length}><CheckCircle2 size={19}/> {caixaAberto ? "Finalizar venda" : "Caixa fechado"}</button>
                         </div>
                     </div>
                 </section>
@@ -272,7 +460,18 @@ function PDV() {
                         <h2>Venda registrada com sucesso!</h2>
                         <p>Venda: <strong>#{String(sucesso.id).padStart(4, "0")}</strong> · Caixa <strong>#{sucesso.cashRegisterId}</strong></p>
                         <p>Total: <strong>{moeda(sucesso.total)}</strong></p>
-                        {sucesso.changeAmount > 0 && <p className="pdv-troco-destaque">Troco: <strong>{moeda(sucesso.changeAmount)}</strong></p>}
+                        <div className="pdv-sucesso-pagamentos">
+                            {sucesso.payments.map((pagamento) => (
+                                <div key={pagamento.paymentMethod}>
+                                    <span>{rotulosPagamento[pagamento.paymentMethod]}</span>
+                                    <strong>{moeda(pagamento.amount)}</strong>
+                                    {pagamento.changeAmount > 0 && <small>Troco: {moeda(pagamento.changeAmount)}</small>}
+                                </div>
+                            ))}
+                        </div>
+                        {sucesso.payments.reduce((soma, pagamento) => soma + pagamento.changeAmount, 0) > 0 && (
+                            <p className="pdv-troco-destaque">Troco total: <strong>{moeda(sucesso.payments.reduce((soma, pagamento) => soma + pagamento.changeAmount, 0))}</strong></p>
+                        )}
                         <button className="pdv-button finalizar" type="button" onClick={() => setSucesso(null)}>Nova venda</button>
                     </section>
                 </div>

@@ -142,7 +142,15 @@ function Dashboard() {
                                         <td>{new Date(venda.createdAt).toLocaleDateString("pt-BR")}</td>
                                         <td>{venda.items.reduce((total, item) => total + item.quantity, 0)}</td>
                                         <td>{moeda(venda.total)}</td>
-                                        <td><span className={`pagamento ${paymentClasses[venda.paymentMethod]}`}>{paymentLabels[venda.paymentMethod]}</span></td>
+                                        <td>
+                                            <div className="dashboard-pagamentos">
+                                                {venda.payments.map((item) => (
+                                                    <span className={`pagamento ${paymentClasses[item.paymentMethod]}`} key={item.paymentMethod}>
+                                                        {paymentLabels[item.paymentMethod]}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </td>
                                     </tr>
                                 ))}
                                 {!vendasRecentes.length && <tr><td colSpan="6">Nenhuma venda registrada.</td></tr>}

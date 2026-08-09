@@ -31,6 +31,7 @@
 .vendas-tabela td small { display: block; margin-top: 2px; color: #555; font-size: 10px; }.vendas-data { white-space: nowrap; }.vendas-total { color: #000080; font-size: 14px; font-weight: 900; white-space: nowrap; }.vendas-troco { color: #007000; font-weight: 800; }
 .vendas-pagamento { display: inline-block; padding: 3px 6px; border: 1px solid #000; color: #fff; font-size: 11px; font-weight: 900; white-space: nowrap; }
 .vendas-pagamento.pix { background: #008080; }.vendas-pagamento.debit_card { background: #008000; }.vendas-pagamento.credit_card { background: #000080; }.vendas-pagamento.cash { background: #606000; }
+.vendas-pagamentos { display: flex; flex-wrap: wrap; gap: 3px; }
 .vendas-acao { width: 31px; height: 29px; padding: 0; }.vendas-vazio { height: 110px; color: #555; text-align: center !important; font-weight: 800; }
 .vendas-paginacao { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px 13px; font-size: 13px; }
 .vendas-paginacao > div { display: flex; align-items: center; gap: 9px; }.vendas-paginacao button { width: 29px; height: 27px; padding: 0; }.vendas-paginacao button:disabled { color: #808080; cursor: not-allowed; text-shadow: 1px 1px #fff; }
@@ -50,8 +51,15 @@
 .vendas-modal .vendas-itens-detalhe { margin: 14px; overflow-x: auto; background: #fffaf0; border: 3px solid #1a1815; box-shadow: 4px 4px 0 #1a1815; }
 .vendas-itens-detalhe table { width: 100%; min-width: 430px; border-collapse: collapse; background: #fffaf0; font-size: 12px; }.vendas-modal .vendas-itens-detalhe th, .vendas-modal .vendas-itens-detalhe td { padding: 8px; border: 0; border-right: 1px solid #625b50; border-bottom: 1px solid #625b50; text-align: left; }.vendas-modal .vendas-itens-detalhe th { background: #1a1815; color: #fffaf0; font-size: 10px; letter-spacing: .5px; text-transform: uppercase; }.vendas-modal .vendas-itens-detalhe tbody tr:nth-child(even) td { background: #eee3cf; }
 .vendas-modal .vendas-detalhe-totais { margin: 14px; padding: 10px 12px; background: #eee3cf; border: 3px solid #1a1815; box-shadow: 4px 4px 0 #1a1815; }.vendas-detalhe-totais p { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; }.vendas-modal .vendas-detalhe-totais p:first-child { margin-bottom: 4px; padding-bottom: 8px; border-bottom: 3px solid #1a1815; font-family: Impact, "Arial Narrow", sans-serif; font-size: 21px; letter-spacing: .5px; }
+.vendas-pagamentos-detalhe { margin: 14px; background: #fffaf0; border: 3px solid #1a1815; box-shadow: 4px 4px 0 #1a1815; }
+.vendas-pagamentos-detalhe h3 { padding: 7px 9px; background: #a92f26; color: #fffaf0; border-bottom: 2px solid #1a1815; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; }
+.vendas-pagamentos-detalhe > div { display: grid; grid-template-columns: minmax(80px, 1fr) repeat(3, minmax(78px, 1fr)); align-items: center; gap: 8px; padding: 7px 9px; border-bottom: 1px solid #625b50; }
+.vendas-pagamentos-detalhe > div:last-child { border-bottom: 0; }
+.vendas-pagamentos-detalhe p { display: flex; flex-direction: column; gap: 2px; }
+.vendas-pagamentos-detalhe p small { color: #625b50; font-size: 8px; font-weight: 900; text-transform: uppercase; }
+.vendas-pagamentos-detalhe p strong { font-family: "Courier New", monospace; font-size: 12px; }
 .vendas-modal-acoes { display: flex; justify-content: flex-end; padding: 0 12px 14px; }.vendas-modal-acoes .vendas-button { min-width: 100px; }
 
 @media (max-width: 1050px) { .vendas-resumo { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 900px) { .vendas-filtros { grid-template-columns: 1fr 1fr; } .vendas-filtros > button { width: max-content; } }
-@media (max-width: 680px) { .vendas-page { padding: 10px; } .vendas-cabecalho { align-items: stretch; flex-direction: column; } .vendas-cabecalho > a { align-self: flex-start; } .vendas-resumo { grid-template-columns: 1fr; } .vendas-filtros { grid-template-columns: 1fr; } .vendas-paginacao { align-items: flex-start; flex-direction: column; } .vendas-modal dl { grid-template-columns: 1fr; } .vendas-detalhe-destaque { align-items: flex-start; flex-wrap: wrap; } .vendas-detalhe-destaque > .vendas-pagamento { margin-left: 56px; } }
+@media (max-width: 680px) { .vendas-page { padding: 10px; } .vendas-cabecalho { align-items: stretch; flex-direction: column; } .vendas-cabecalho > a { align-self: flex-start; } .vendas-resumo { grid-template-columns: 1fr; } .vendas-filtros { grid-template-columns: 1fr; } .vendas-paginacao { align-items: flex-start; flex-direction: column; } .vendas-modal dl { grid-template-columns: 1fr; } .vendas-detalhe-destaque { align-items: flex-start; flex-wrap: wrap; } .vendas-detalhe-destaque > .vendas-pagamentos { width: 100%; margin-left: 56px; } .vendas-pagamentos-detalhe > div { grid-template-columns: 1fr 1fr; } }

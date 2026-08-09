@@ -3428,6 +3428,66 @@ textarea:focus {
   background: var(--zapas-cream);
 }
 
+.pdv-pagamento-opcoes button {
+  background: var(--zapas-paper);
+  color: var(--zapas-charcoal);
+  border-color: var(--zapas-charcoal);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--zapas-charcoal);
+}
+
+.pdv-pagamento-opcoes button.selecionado,
+.pdv-pagamento-opcoes button.selecionado:disabled {
+  background: var(--zapas-red);
+  color: var(--zapas-paper);
+  border-color: var(--zapas-charcoal);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--zapas-charcoal);
+}
+
+.pdv-pagamento-linha,
+.pdv-rateio-status,
+.pdv-sucesso-pagamentos {
+  background: var(--zapas-paper);
+  color: var(--zapas-charcoal);
+  border-color: var(--zapas-charcoal);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--zapas-charcoal);
+}
+
+.pdv-pagamento-linha > header {
+  background: #d8c7a9;
+  border-color: var(--zapas-charcoal);
+}
+
+.pdv-pagamento-linha > header svg,
+.pdv-pagamento-linha > footer button {
+  color: var(--zapas-red-dark);
+}
+
+.pdv-pagamento-indice {
+  background: var(--zapas-charcoal);
+  color: var(--zapas-paper);
+}
+
+.pdv-recebido-fixo,
+.pdv-rateio-status {
+  background: var(--zapas-cream);
+}
+
+.pdv-rateio-status > b {
+  background: #d6b03e;
+  color: var(--zapas-charcoal);
+}
+
+.pdv-rateio-status.fechado > b {
+  background: #9da57b;
+}
+
+.pdv-rateio-status.excedente > b {
+  background: var(--zapas-muted-red);
+}
+
 .pdv-ultimo-produto {
   background: #afb58e;
   color: var(--zapas-charcoal);

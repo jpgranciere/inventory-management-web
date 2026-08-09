@@ -34,6 +34,26 @@ function dataHora(valor) {
     return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(valor));
 }
 
+function totalRecebido(venda) {
+    return venda.payments.reduce((soma, item) => soma + item.amountReceived, 0);
+}
+
+function trocoTotal(venda) {
+    return venda.payments.reduce((soma, item) => soma + item.changeAmount, 0);
+}
+
+function BadgesPagamento({ venda }) {
+    return (
+        <div className="vendas-pagamentos">
+            {venda.payments.map((item) => (
+                <span className={`vendas-pagamento ${item.paymentMethod.toLowerCase()}`} key={item.paymentMethod}>
+                    {pagamentos[item.paymentMethod]}
+                </span>
+            ))}
+        </div>
+    );
+}
+
 function Vendas() {
     const [vendas, setVendas] = useState(getSales);
     const [busca, setBusca] = useState("");
@@ -62,7 +82,8 @@ function Vendas() {
         return vendas.filter((venda) => {
             const correspondeBusca = !termo || String(venda.id).includes(termo)
                 || venda.items.some((item) => item.productName.toLocaleLowerCase("pt-BR").includes(termo));
-            const correspondePagamento = pagamento === "TODOS" || venda.paymentMethod === pagamento;
+            const correspondePagamento = pagamento === "TODOS"
+                || venda.payments.some((item) => item.paymentMethod === pagamento);
             const data = new Date(venda.createdAt);
             const diferenca = Math.floor((hoje - data) / 86400000);
             const correspondePeriodo = periodo === "TODOS"
@@ -76,7 +97,9 @@ function Vendas() {
         const hoje = new Date().toDateString();
         const vendasHoje = vendas.filter((venda) => new Date(venda.createdAt).toDateString() === hoje);
         const faturamento = vendasHoje.reduce((soma, venda) => soma + venda.total, 0);
-        const dinheiro = vendasHoje.filter((venda) => venda.paymentMethod === "CASH").reduce((soma, venda) => soma + venda.total, 0);
+        const dinheiro = vendasHoje.reduce((soma, venda) => soma + venda.payments
+            .filter((item) => item.paymentMethod === "CASH")
+            .reduce((subtotal, item) => subtotal + item.amount, 0), 0);
         return { quantidade: vendasHoje.length, faturamento, ticket: vendasHoje.length ? faturamento / vendasHoje.length : 0, dinheiro };
     }, [vendas]);
 
@@ -121,9 +144,9 @@ function Vendas() {
                                     <td className="vendas-data">{dataHora(venda.createdAt)}</td>
                                     <td>{venda.items.reduce((soma, item) => soma + item.quantity, 0)} un. <small>{venda.items.length} produto(s)</small></td>
                                     <td className="vendas-total">{moeda(venda.total)}</td>
-                                    <td><span className={`vendas-pagamento ${venda.paymentMethod.toLowerCase()}`}>{pagamentos[venda.paymentMethod]}</span></td>
-                                    <td>{moeda(venda.amountPaid)}</td>
-                                    <td className="vendas-troco">{moeda(venda.changeAmount)}</td>
+                                    <td><BadgesPagamento venda={venda}/></td>
+                                    <td>{moeda(totalRecebido(venda))}</td>
+                                    <td className="vendas-troco">{moeda(trocoTotal(venda))}</td>
                                     <td>
                                         <button
                                             className="vendas-acao"
@@ -151,16 +174,27 @@ function Vendas() {
                         <div className="vendas-detalhe-destaque">
                             <span aria-hidden="true"><ReceiptText size={28}/></span>
                             <div><small>Total da venda</small><strong>{moeda(detalhe.total)}</strong></div>
-                            <span className={`vendas-pagamento ${detalhe.paymentMethod.toLowerCase()}`}>{pagamentos[detalhe.paymentMethod]}</span>
+                            <BadgesPagamento venda={detalhe}/>
                         </div>
                         <dl className="vendas-detalhe-grade">
                             <div><dt><CalendarClock size={15}/> Data e hora</dt><dd>{dataHora(detalhe.createdAt)}</dd></div>
                             <div><dt><Banknote size={15}/> Caixa vinculado</dt><dd>Caixa #{detalhe.cashRegisterId}</dd></div>
-                            <div><dt><CreditCard size={15}/> Pagamento</dt><dd>{pagamentos[detalhe.paymentMethod]}</dd></div>
+                            <div><dt><CreditCard size={15}/> Pagamento</dt><dd>{detalhe.payments.length} forma(s)</dd></div>
                             <div><dt><Package size={15}/> Itens vendidos</dt><dd>{detalhe.items.reduce((soma, item) => soma + item.quantity, 0)} unidade(s)</dd></div>
                         </dl>
                         <div className="vendas-itens-detalhe"><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Subtotal</th></tr></thead><tbody>{detalhe.items.map((item, indice) => <tr key={`${item.productName}-${indice}`}><td>{item.productName}</td><td>{item.quantity}</td><td>{moeda(item.unitPrice)}</td><td><strong>{moeda(item.subTotal)}</strong></td></tr>)}</tbody></table></div>
-                        <div className="vendas-detalhe-totais"><p><span>Total</span><strong>{moeda(detalhe.total)}</strong></p><p><span>Valor recebido</span><strong>{moeda(detalhe.amountPaid)}</strong></p><p><span>Troco</span><strong>{moeda(detalhe.changeAmount)}</strong></p></div>
+                        <div className="vendas-pagamentos-detalhe">
+                            <h3>Composição do pagamento</h3>
+                            {detalhe.payments.map((item) => (
+                                <div key={item.paymentMethod}>
+                                    <span className={`vendas-pagamento ${item.paymentMethod.toLowerCase()}`}>{pagamentos[item.paymentMethod]}</span>
+                                    <p><small>Destinado</small><strong>{moeda(item.amount)}</strong></p>
+                                    <p><small>Recebido</small><strong>{moeda(item.amountReceived)}</strong></p>
+                                    <p><small>Troco</small><strong>{moeda(item.changeAmount)}</strong></p>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="vendas-detalhe-totais"><p><span>Total</span><strong>{moeda(detalhe.total)}</strong></p><p><span>Valor recebido</span><strong>{moeda(totalRecebido(detalhe))}</strong></p><p><span>Troco</span><strong>{moeda(trocoTotal(detalhe))}</strong></p></div>
                         <div className="vendas-modal-acoes"><button className="vendas-button" type="button" onClick={() => setDetalhe(null)}>Fechar</button></div>
                     </section>
                 </div>

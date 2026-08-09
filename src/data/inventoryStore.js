@@ -49,6 +49,26 @@ function roundMoney(value) {
     return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 }
 
+function toCents(value) {
+    return Math.round(Number(value || 0) * 100);
+}
+
+function normalizeSale(sale) {
+    if (Array.isArray(sale.payments)) return sale;
+
+    const amount = roundMoney(sale.total);
+    const amountReceived = roundMoney(sale.amountPaid ?? amount);
+    return {
+        ...sale,
+        payments: sale.paymentMethod ? [{
+            paymentMethod: sale.paymentMethod,
+            amount,
+            amountReceived,
+            changeAmount: roundMoney(sale.changeAmount ?? Math.max(0, amountReceived - amount))
+        }] : []
+    };
+}
+
 export function getProducts() {
     const products = readStorage(STORAGE_KEYS.products, null);
     if (products) return products;
@@ -109,7 +129,7 @@ export function findProductByCode(code) {
 }
 
 export function getSales() {
-    return readStorage(STORAGE_KEYS.sales, []);
+    return readStorage(STORAGE_KEYS.sales, []).map(normalizeSale);
 }
 
 export function getStockMovements() {
@@ -199,10 +219,12 @@ export function getCashRegisterSummary(cashRegisterId) {
     };
 
     registerSales.forEach((sale) => {
-        if (sale.paymentMethod === "PIX") summary.totalPix += sale.total;
-        if (sale.paymentMethod === "CASH") summary.totalCash += sale.total;
-        if (sale.paymentMethod === "DEBIT_CARD") summary.totalDebit += sale.total;
-        if (sale.paymentMethod === "CREDIT_CARD") summary.totalCredit += sale.total;
+        sale.payments.forEach((payment) => {
+            if (payment.paymentMethod === "PIX") summary.totalPix += payment.amount;
+            if (payment.paymentMethod === "CASH") summary.totalCash += payment.amount;
+            if (payment.paymentMethod === "DEBIT_CARD") summary.totalDebit += payment.amount;
+            if (payment.paymentMethod === "CREDIT_CARD") summary.totalCredit += payment.amount;
+        });
         summary.totalAmount += sale.total;
     });
 
@@ -270,7 +292,7 @@ export function registerCashTransaction({ cashTransactionType, amount, reason })
     return transaction;
 }
 
-export function registerSale({ items, paymentMethod, amountPaid }) {
+export function registerSale({ items, paymentsRequests }) {
     const cashRegister = getOpenCashRegister();
     if (!cashRegister) {
         throw new InventoryError("CASH_REGISTER_NOT_OPEN", "Não existe um caixa aberto.");
@@ -299,9 +321,47 @@ export function registerSale({ items, paymentMethod, amountPaid }) {
     });
 
     const total = roundMoney(saleItems.reduce((sum, item) => sum + item.subTotal, 0));
-    const paid = paymentMethod === "CASH" ? roundMoney(amountPaid) : total;
-    if (paid < total) {
-        throw new InventoryError("INSUFFICIENT_PAYMENT", `Valor recebido insuficiente. Faltam R$ ${(total - paid).toFixed(2).replace(".", ",")}.`);
+    if (!paymentsRequests?.length) {
+        throw new InventoryError("INVALID_PAYMENT", "Informe pelo menos uma forma de pagamento.");
+    }
+
+    const supportedMethods = new Set(["PIX", "DEBIT_CARD", "CREDIT_CARD", "CASH"]);
+    const usedMethods = new Set();
+    const payments = paymentsRequests.map(({ paymentMethod, amount, amountReceived }) => {
+        if (!supportedMethods.has(paymentMethod)) {
+            throw new InventoryError("PAYMENT_METHOD_REQUIRED", "Informe uma forma de pagamento válida.");
+        }
+        if (usedMethods.has(paymentMethod)) {
+            throw new InventoryError("INVALID_PAYMENT", "Cada forma de pagamento pode ser usada apenas uma vez.");
+        }
+        usedMethods.add(paymentMethod);
+
+        const normalizedAmount = roundMoney(amount);
+        const normalizedReceived = roundMoney(amountReceived);
+        if (!Number.isFinite(normalizedAmount) || normalizedAmount <= 0) {
+            throw new InventoryError("AMOUNT_REQUIRED", "O valor de cada pagamento deve ser maior que zero.");
+        }
+        if (!Number.isFinite(normalizedReceived) || normalizedReceived <= 0) {
+            throw new InventoryError("AMOUNT_RECEIVED_INVALID", "O valor recebido deve ser maior que zero.");
+        }
+        if (paymentMethod === "CASH" && normalizedReceived < normalizedAmount) {
+            throw new InventoryError("INSUFFICIENT_PAYMENT", "O valor recebido em dinheiro é insuficiente.");
+        }
+        if (paymentMethod !== "CASH" && toCents(normalizedReceived) !== toCents(normalizedAmount)) {
+            throw new InventoryError("AMOUNT_RECEIVED_INVALID", "Pagamentos eletrônicos devem ser recebidos no valor exato.");
+        }
+
+        return {
+            paymentMethod,
+            amount: normalizedAmount,
+            amountReceived: normalizedReceived,
+            changeAmount: paymentMethod === "CASH" ? roundMoney(normalizedReceived - normalizedAmount) : 0
+        };
+    });
+
+    const paymentsTotalCents = payments.reduce((sum, payment) => sum + toCents(payment.amount), 0);
+    if (paymentsTotalCents !== toCents(total)) {
+        throw new InventoryError("INVALID_PAYMENT", "A soma dos pagamentos deve ser exatamente igual ao total da venda.");
     }
 
     const sales = getSales();
@@ -311,9 +371,7 @@ export function registerSale({ items, paymentMethod, amountPaid }) {
         createdAt: new Date().toISOString(),
         total,
         items: saleItems,
-        paymentMethod,
-        amountPaid: paid,
-        changeAmount: roundMoney(paid - total)
+        payments
     };
 
     const updatedProducts = products.map((product) => {

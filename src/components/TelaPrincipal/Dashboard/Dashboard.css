@@ -591,6 +591,12 @@
     font-weight: 900;
 }
 
+.dashboard-pagamentos{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
 .btn-fechar-caixa{
     width: auto;
     align-self: stretch;
