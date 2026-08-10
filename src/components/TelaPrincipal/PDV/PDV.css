@@ -109,7 +109,7 @@
 .pdv-button.finalizar { background: #008000; color: #fff; border-color: #4ee74e #004000 #004000 #4ee74e; }
 .pdv-button.cancelar { color: #900; }
 .pdv-modal-fundo { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 18px; background: rgb(0 0 0 / 55%); }
-.pdv-sucesso { width: min(430px, 100%); padding-bottom: 18px; background: #c0c0c0; border: 3px solid #000; box-shadow: inset 2px 2px #fff, inset -2px -2px #808080, 6px 6px 0 #000; text-align: center; }
+.pdv-sucesso { width: min(470px, 100%); max-height: calc(100vh - 36px); overflow-y: auto; padding-bottom: 18px; background: #c0c0c0; border: 3px solid #000; box-shadow: inset 2px 2px #fff, inset -2px -2px #808080, 6px 6px 0 #000; text-align: center; }
 .pdv-sucesso > svg { margin: 24px auto 7px; color: #008000; }
 .pdv-sucesso h2 { font-size: 18px; }
 .pdv-sucesso p { margin-top: 7px; }
@@ -119,6 +119,62 @@
 .pdv-sucesso-pagamentos > div:last-child { border-bottom: 0; }
 .pdv-sucesso-pagamentos span { font-weight: 900; }.pdv-sucesso-pagamentos small { grid-column: 1 / -1; color: #4d5930; font-weight: 900; }
 .pdv-sucesso > .pdv-button { min-width: 145px; margin-top: 13px; }
+.pdv-impressao-pergunta { display: flex; align-items: center; gap: 10px; margin: 14px 18px 0; padding: 11px; background: #dfbf38; color: #1a1815; border: 3px solid #1a1815; box-shadow: 3px 3px 0 #1a1815; text-align: left; }
+.pdv-impressao-pergunta > svg { flex: 0 0 auto; }
+.pdv-impressao-pergunta > div { display: flex; flex-direction: column; }
+.pdv-impressao-pergunta strong { font-size: 14px; text-transform: uppercase; }
+.pdv-impressao-pergunta span { margin-top: 3px; font-size: 11px; font-weight: 700; }
+.pdv-sucesso-acoes { display: grid; grid-template-columns: 1fr 1.25fr; gap: 9px; margin: 14px 18px 0; }
+.pdv-sucesso-acoes .pdv-button { width: 100%; }
+.pdv-cupom { display: none; }
 
 @media (max-width: 1100px) { .pdv-layout { grid-template-columns: 1fr; } .pdv-carrinho { position: static; } }
 @media (max-width: 680px) { .pdv-page { padding: 10px; } .pdv-cabecalho { align-items: stretch; flex-direction: column; } .pdv-cabecalho-acoes { align-items: stretch; flex-direction: column; } .pdv-nova-guia { width: 100%; } .pdv-caixa-status { align-self: flex-start; } .pdv-leitor-area { min-height: 390px; padding: 22px 12px; } .pdv-leitor-form { grid-template-columns: auto minmax(0, 1fr); } .pdv-leitor-form button { grid-column: 1 / -1; justify-content: center; margin: 9px 0 0; } .pdv-ultimo-produto { grid-template-columns: 1fr auto; } .pdv-ultimo-produto code { grid-column: 1; } .pdv-itens article { grid-template-columns: minmax(110px, 1fr) auto auto; } .pdv-itens article > b { grid-column: 2; } .pdv-remover { grid-column: 3; grid-row: 1 / span 2; } .pdv-pagamento-opcoes { grid-template-columns: repeat(2, 1fr); } .pdv-pagamento-campos { grid-template-columns: 1fr; } .pdv-rateio-status { grid-template-columns: 1fr 1fr; } .pdv-rateio-status > b { grid-column: 1 / -1; min-height: 28px; } }
+
+@media (max-width: 430px) {
+    .pdv-sucesso-acoes { grid-template-columns: 1fr; }
+}
+
+@media print {
+    @page { size: 80mm auto; margin: 4mm; }
+    body { background: #fff !important; }
+    body * { visibility: hidden !important; }
+    .pdv-cupom,
+    .pdv-cupom * { visibility: visible !important; }
+    .pdv-cupom {
+        position: fixed;
+        inset: 0 auto auto 0;
+        width: 72mm;
+        display: block;
+        margin: 0;
+        padding: 0;
+        background: #fff !important;
+        color: #000 !important;
+        font-family: "Courier New", monospace;
+        font-size: 9pt;
+        text-align: left;
+    }
+    .pdv-cupom > header { display: flex; align-items: center; flex-direction: column; padding-bottom: 10px; border-bottom: 1px dashed #000; text-align: center; }
+    .pdv-cupom > header strong { font-family: Impact, "Arial Narrow", sans-serif; font-size: 22pt; letter-spacing: 2px; }
+    .pdv-cupom > header span { margin-top: 2px; font-size: 8pt; }
+    .pdv-cupom > header b { margin-top: 8px; padding: 3px 6px; border: 1px solid #000; font-size: 8pt; }
+    .pdv-cupom dl { display: grid; gap: 3px; margin: 0; padding: 8px 0; border-bottom: 1px dashed #000; }
+    .pdv-cupom dl > div,
+    .pdv-cupom-linha-cabecalho,
+    .pdv-cupom-itens article > div,
+    .pdv-cupom-pagamentos p,
+    .pdv-cupom-totais p { display: flex; justify-content: space-between; gap: 9px; }
+    .pdv-cupom dt,
+    .pdv-cupom dd,
+    .pdv-cupom p { margin: 0; }
+    .pdv-cupom-itens { padding: 8px 0; border-bottom: 1px dashed #000; }
+    .pdv-cupom-linha-cabecalho { margin-bottom: 5px; font-weight: 900; }
+    .pdv-cupom-itens article { padding: 4px 0; }
+    .pdv-cupom-itens article > strong { display: block; margin-bottom: 2px; text-transform: uppercase; }
+    .pdv-cupom-pagamentos,
+    .pdv-cupom-totais { padding: 8px 0; border-bottom: 1px dashed #000; }
+    .pdv-cupom-pagamentos p,
+    .pdv-cupom-totais p { padding: 2px 0; }
+    .pdv-cupom-totais p:first-child { margin-bottom: 4px; padding-bottom: 6px; border-bottom: 1px solid #000; font-size: 12pt; font-weight: 900; }
+    .pdv-cupom > footer { display: flex; align-items: center; flex-direction: column; gap: 6px; padding-top: 10px; font-size: 8pt; text-align: center; }
+}

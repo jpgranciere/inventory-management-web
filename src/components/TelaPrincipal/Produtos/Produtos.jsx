@@ -1,8 +1,13 @@
 import "./Produtos.css";
 import {
     AlertTriangle,
+    ArrowDownToLine,
+    ArrowUpFromLine,
+    ChevronLeft,
+    ChevronRight,
     Copy,
     Eye,
+    MoreHorizontal,
     PackageCheck,
     PackageMinus,
     PackageOpen,
@@ -10,14 +15,13 @@ import {
     Plus,
     Power,
     RefreshCw,
-    Save,
     Search,
     X
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { getProducts, saveProduct, toggleProductStatus } from "../../../data/inventoryStore";
-import { converterCampoMonetario, formatarCampoMonetario, formatarValorParaCampo } from "../../../utils/moneyInput";
+import { Link, useNavigate } from "react-router-dom";
+import { getProducts, toggleProductStatus } from "../../../data/inventoryStore";
+import EditarProdutoModal from "./EditarProdutoModal";
 
 const categorias = [
     { valor: "ELETRONICOS", rotulo: "Eletrônicos" },
@@ -27,14 +31,11 @@ const categorias = [
     { valor: "OUTROS", rotulo: "Outros" }
 ];
 
-const formularioVazio = {
-    name: "",
-    description: "",
-    sku: "",
-    gtin: "",
-    category: "ELETRONICOS",
-    minStockQuantity: 10,
-    price: "0,00"
+const situacoesEstoque = {
+    SEM_ESTOQUE: { rotulo: "SEM ESTOQUE", classe: "sem-estoque" },
+    CRITICO: { rotulo: "CRÍTICO", classe: "critico" },
+    BAIXO: { rotulo: "BAIXO", classe: "baixo" },
+    NORMAL: { rotulo: "NORMAL", classe: "normal" }
 };
 
 function formatarMoeda(valor) {
@@ -48,18 +49,27 @@ function rotuloCategoria(categoria) {
     return categorias.find((item) => item.valor === categoria)?.rotulo ?? categoria;
 }
 
+function classificarEstoque(produto) {
+    const atual = Number(produto.stockQuantity) || 0;
+    const minimo = Math.max(0, Number(produto.minStockQuantity) || 0);
+
+    if (atual <= 0) return "SEM_ESTOQUE";
+    if (minimo > 0 && atual <= Math.ceil(minimo / 2)) return "CRITICO";
+    if (atual <= minimo) return "BAIXO";
+    return "NORMAL";
+}
+
 function Produtos() {
     const navigate = useNavigate();
     const [produtos, setProdutos] = useState(getProducts);
     const [busca, setBusca] = useState("");
     const [categoria, setCategoria] = useState("TODAS");
     const [status, setStatus] = useState("TODOS");
+    const [estoque, setEstoque] = useState("TODOS");
     const [pagina, setPagina] = useState(1);
-    const [modalAberto, setModalAberto] = useState(false);
     const [produtoEditando, setProdutoEditando] = useState(null);
-    const [formulario, setFormulario] = useState(formularioVazio);
+    const [produtoGerenciando, setProdutoGerenciando] = useState(null);
     const [confirmacao, setConfirmacao] = useState(null);
-    const [erroFormulario, setErroFormulario] = useState("");
     const [codigoCopiado, setCodigoCopiado] = useState(null);
     const itensPorPagina = 10;
 
@@ -80,15 +90,19 @@ function Produtos() {
         const termo = busca.trim().toLocaleLowerCase("pt-BR");
 
         return produtos.filter((produto) => {
+            const situacao = classificarEstoque(produto);
             const correspondeBusca = !termo || [produto.name, produto.sku, produto.gtin, produto.description]
                 .filter(Boolean)
                 .some((campo) => campo.toLocaleLowerCase("pt-BR").includes(termo));
             const correspondeCategoria = categoria === "TODAS" || produto.category === categoria;
             const correspondeStatus = status === "TODOS" || produto.status === status;
+            const correspondeEstoque = estoque === "TODOS"
+                || situacao === estoque
+                || (estoque === "ATENCAO" && ["CRITICO", "BAIXO"].includes(situacao));
 
-            return correspondeBusca && correspondeCategoria && correspondeStatus;
+            return correspondeBusca && correspondeCategoria && correspondeStatus && correspondeEstoque;
         });
-    }, [busca, categoria, produtos, status]);
+    }, [busca, categoria, estoque, produtos, status]);
 
     const totalPaginas = Math.max(1, Math.ceil(produtosFiltrados.length / itensPorPagina));
     const paginaAtual = Math.min(pagina, totalPaginas);
@@ -100,7 +114,8 @@ function Produtos() {
     const resumo = useMemo(() => ({
         total: produtos.length,
         ativos: produtos.filter((produto) => produto.status === "ACTIVE").length,
-        estoqueBaixo: produtos.filter((produto) => produto.status === "ACTIVE" && produto.stockQuantity <= produto.minStockQuantity).length
+        estoqueBaixo: produtos.filter((produto) => ["CRITICO", "BAIXO"].includes(classificarEstoque(produto))).length,
+        semEstoque: produtos.filter((produto) => classificarEstoque(produto) === "SEM_ESTOQUE").length
     }), [produtos]);
 
     function atualizarFiltro(setter, valor) {
@@ -108,39 +123,26 @@ function Produtos() {
         setPagina(1);
     }
 
+    function aplicarFiltroRapido(tipo) {
+        setBusca("");
+        setCategoria("TODAS");
+        setStatus(tipo === "ATIVOS" ? "ACTIVE" : "TODOS");
+        setEstoque(tipo === "ATENCAO" || tipo === "SEM_ESTOQUE" ? tipo : "TODOS");
+        setPagina(1);
+    }
+
     function abrirEdicao(produto) {
         setProdutoEditando(produto);
-        setFormulario({
-            name: produto.name,
-            description: produto.description,
-            sku: produto.sku,
-            gtin: produto.gtin || "",
-            category: produto.category,
-            minStockQuantity: produto.minStockQuantity,
-            price: formatarValorParaCampo(produto.price)
-        });
-        setErroFormulario("");
-        setModalAberto(true);
     }
 
     function fecharModal() {
-        setModalAberto(false);
         setProdutoEditando(null);
-        setErroFormulario("");
     }
 
-    function salvarProduto(evento) {
-        evento.preventDefault();
-        const preco = converterCampoMonetario(formulario.price);
-
-        try {
-            saveProduct({ ...formulario, price: preco }, produtoEditando?.id || null);
-            setProdutos(getProducts());
-            fecharModal();
-            setPagina(1);
-        } catch (error) {
-            setErroFormulario(error.message);
-        }
+    function concluirEdicao() {
+        setProdutos(getProducts());
+        setProdutoEditando(null);
+        setPagina(1);
     }
 
     function alternarStatus() {
@@ -152,31 +154,44 @@ function Produtos() {
         setBusca("");
         setCategoria("TODAS");
         setStatus("TODOS");
+        setEstoque("TODOS");
         setPagina(1);
     }
 
+    function abrirMovimentacao(produto, tipo) {
+        navigate(`/movimentacoes?tipo=${tipo}&produto=${produto.id}`);
+    }
+
+    function editarProdutoGerenciado() {
+        const produto = produtoGerenciando;
+        setProdutoGerenciando(null);
+        abrirEdicao(produto);
+    }
+
+    function alterarStatusProdutoGerenciado() {
+        setConfirmacao(produtoGerenciando);
+        setProdutoGerenciando(null);
+    }
+
     async function copiarCodigoBarras(produto) {
-        const codigo = String(produto.gtin || "");
-        if (!codigo) return;
+        if (!produto.gtin) return;
 
         try {
+            const codigo = String(produto.gtin);
             if (navigator.clipboard?.writeText) {
                 await navigator.clipboard.writeText(codigo);
             } else {
-                const campoTemporario = document.createElement("textarea");
-                campoTemporario.value = codigo;
-                campoTemporario.style.position = "fixed";
-                campoTemporario.style.opacity = "0";
-                document.body.appendChild(campoTemporario);
-                campoTemporario.select();
+                const campo = document.createElement("textarea");
+                campo.value = codigo;
+                campo.style.position = "fixed";
+                campo.style.opacity = "0";
+                document.body.appendChild(campo);
+                campo.select();
                 document.execCommand("copy");
-                campoTemporario.remove();
+                campo.remove();
             }
-
             setCodigoCopiado(produto.id);
-            window.setTimeout(() => {
-                setCodigoCopiado((idAtual) => idAtual === produto.id ? null : idAtual);
-            }, 1800);
+            window.setTimeout(() => setCodigoCopiado((id) => id === produto.id ? null : id), 1600);
         } catch {
             setCodigoCopiado(null);
         }
@@ -198,25 +213,49 @@ function Produtos() {
                 </button>
             </header>
 
-            <section className="produtos-resumo" aria-label="Resumo dos produtos">
-                <div>
+            <section className="produtos-resumo" aria-label="Filtros rápidos de produtos">
+                <button
+                    className={status === "TODOS" && estoque === "TODOS" ? "selecionado" : ""}
+                    type="button"
+                    onClick={() => aplicarFiltroRapido("TODOS")}
+                    aria-pressed={status === "TODOS" && estoque === "TODOS"}
+                >
                     <span className="resumo-icone azul" aria-hidden="true"><PackageOpen size={25} strokeWidth={2.4}/></span>
-                    <p><strong>{resumo.total}</strong><span>Produtos cadastrados</span></p>
-                </div>
-                <div>
+                    <p><strong>{resumo.total}</strong><span>Produtos cadastrados</span><small>Mostrar todos</small></p>
+                </button>
+                <button
+                    className={status === "ACTIVE" && estoque === "TODOS" ? "selecionado" : ""}
+                    type="button"
+                    onClick={() => aplicarFiltroRapido("ATIVOS")}
+                    aria-pressed={status === "ACTIVE" && estoque === "TODOS"}
+                >
                     <span className="resumo-icone verde" aria-hidden="true"><PackageCheck size={25} strokeWidth={2.4}/></span>
-                    <p><strong>{resumo.ativos}</strong><span>Produtos ativos</span></p>
-                </div>
-                <div>
-                    <span className="resumo-icone amarelo" aria-hidden="true"><PackageMinus size={25} strokeWidth={2.4}/></span>
-                    <p><strong>{resumo.estoqueBaixo}</strong><span>Com estoque baixo</span></p>
-                </div>
+                    <p><strong>{resumo.ativos}</strong><span>Produtos ativos</span><small>Filtrar ativos</small></p>
+                </button>
+                <button
+                    className={estoque === "ATENCAO" ? "selecionado" : ""}
+                    type="button"
+                    onClick={() => aplicarFiltroRapido("ATENCAO")}
+                    aria-pressed={estoque === "ATENCAO"}
+                >
+                    <span className="resumo-icone amarelo" aria-hidden="true"><AlertTriangle size={25} strokeWidth={2.4}/></span>
+                    <p><strong>{resumo.estoqueBaixo}</strong><span>Estoque em atenção</span><small>Crítico ou baixo</small></p>
+                </button>
+                <button
+                    className={estoque === "SEM_ESTOQUE" ? "selecionado" : ""}
+                    type="button"
+                    onClick={() => aplicarFiltroRapido("SEM_ESTOQUE")}
+                    aria-pressed={estoque === "SEM_ESTOQUE"}
+                >
+                    <span className="resumo-icone vermelho" aria-hidden="true"><PackageMinus size={25} strokeWidth={2.4}/></span>
+                    <p><strong>{resumo.semEstoque}</strong><span>Sem estoque</span><small>Exige reposição</small></p>
+                </button>
             </section>
 
             <section className="produtos-janela">
-                <div className="janela-titulo">
+                <div className="produtos-lista-titulo">
                     <strong>Lista de produtos</strong>
-                    <span aria-hidden="true">_ □ ×</span>
+                    <span>{produtosFiltrados.length} REGISTRO(S)</span>
                 </div>
 
                 <div className="produtos-filtros">
@@ -250,6 +289,18 @@ function Produtos() {
                         </select>
                     </label>
 
+                    <label>
+                        <span>Estoque</span>
+                        <select value={estoque} onChange={(evento) => atualizarFiltro(setEstoque, evento.target.value)}>
+                            <option value="TODOS">Todas as situações</option>
+                            <option value="ATENCAO">Crítico ou baixo</option>
+                            <option value="SEM_ESTOQUE">Sem estoque</option>
+                            <option value="CRITICO">Crítico</option>
+                            <option value="BAIXO">Baixo</option>
+                            <option value="NORMAL">Normal</option>
+                        </select>
+                    </label>
+
                     <button className="win98-button limpar-filtros" type="button" onClick={limparFiltros}>
                         <RefreshCw size={16}/>
                         Limpar
@@ -260,9 +311,7 @@ function Produtos() {
                     <table className="produtos-tabela">
                         <thead>
                             <tr>
-                                <th>ID</th>
                                 <th>Produto</th>
-                                <th>SKU</th>
                                 <th>Cód. de barras</th>
                                 <th>Categoria</th>
                                 <th>Preço</th>
@@ -273,37 +322,29 @@ function Produtos() {
                         </thead>
                         <tbody>
                             {produtosDaPagina.map((produto) => {
-                                const estoqueBaixo = produto.stockQuantity <= produto.minStockQuantity;
+                                const situacao = situacoesEstoque[classificarEstoque(produto)];
                                 return (
                                     <tr key={produto.id} className={produto.status === "INACTIVE" ? "produto-inativo" : ""}>
-                                        <td>#{String(produto.id).padStart(3, "0")}</td>
                                         <td className="produto-nome">
-                                            <strong>{produto.name}</strong>
-                                            <span>{produto.description}</span>
+                                            <Link className="produto-link" to={`/produtos/${produto.id}`}>
+                                                <small>#{String(produto.id).padStart(3, "0")} · {produto.sku}</small>
+                                                <strong>{produto.name}</strong>
+                                                <span>{produto.description}</span>
+                                            </Link>
                                         </td>
-                                        <td><code>{produto.sku}</code></td>
                                         <td className="produto-gtin">
-                                            <div className="produto-gtin-conteudo">
+                                            <div className="produto-gtin-linha">
                                                 <code title={produto.gtin || "Não informado"}>{produto.gtin || "—"}</code>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => copiarCodigoBarras(produto)}
-                                                    disabled={!produto.gtin}
-                                                    title={produto.gtin ? `Copiar código ${produto.gtin}` : "Código de barras não informado"}
-                                                    aria-label={produto.gtin ? `Copiar código de barras de ${produto.name}` : `Código de barras de ${produto.name} não informado`}
-                                                >
-                                                    <Copy size={12} aria-hidden="true"/>
-                                                    <span>{codigoCopiado === produto.id ? "COPIADO" : "COPIAR"}</span>
-                                                </button>
+                                                <button className={codigoCopiado === produto.id ? "copiado" : ""} type="button" disabled={!produto.gtin} onClick={() => copiarCodigoBarras(produto)} title={codigoCopiado === produto.id ? "Código copiado" : "Copiar código de barras"} aria-label={`Copiar código de barras de ${produto.name}`}><Copy size={14}/></button>
                                             </div>
                                         </td>
                                         <td>{rotuloCategoria(produto.category)}</td>
                                         <td className="produto-preco">{formatarMoeda(produto.price)}</td>
                                         <td>
-                                            <span className={`estoque-badge ${estoqueBaixo ? "baixo" : "normal"}`}>
-                                                {estoqueBaixo && <AlertTriangle size={13}/>} {produto.stockQuantity} un.
+                                            <span className={`estoque-badge ${situacao.classe}`}>
+                                                {situacao.classe !== "normal" && <AlertTriangle size={13}/>} {situacao.rotulo}
                                             </span>
-                                            <small>Mín. {produto.minStockQuantity}</small>
+                                            <small>{produto.stockQuantity} un. · Mín. {produto.minStockQuantity}</small>
                                         </td>
                                         <td>
                                             <span className={`status-badge ${produto.status === "ACTIVE" ? "ativo" : "inativo"}`}>
@@ -312,101 +353,90 @@ function Produtos() {
                                         </td>
                                         <td>
                                             <div className="produto-acoes">
-                                                <button type="button" onClick={() => navigate(`/produtos/${produto.id}`)} title="Ver detalhes do produto" aria-label={`Ver detalhes de ${produto.name}`}>
-                                                    <Eye size={16}/>
-                                                </button>
-                                                <button type="button" onClick={() => abrirEdicao(produto)} title="Editar produto" aria-label={`Editar ${produto.name}`}>
-                                                    <Pencil size={16}/>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={produto.status === "ACTIVE" ? "acao-desativar" : "acao-ativar"}
-                                                    onClick={() => setConfirmacao(produto)}
-                                                    title={produto.status === "ACTIVE" ? "Inativar produto" : "Ativar produto"}
-                                                    aria-label={`${produto.status === "ACTIVE" ? "Inativar" : "Ativar"} ${produto.name}`}
-                                                >
-                                                    <Power size={16}/>
-                                                </button>
+                                                <button className="produto-gerenciar" type="button" onClick={() => setProdutoGerenciando(produto)} aria-label={`Abrir ações de ${produto.name}`}><MoreHorizontal size={18}/> Ações</button>
                                             </div>
                                         </td>
                                     </tr>
                                 );
                             })}
                             {produtosDaPagina.length === 0 && (
-                                <tr><td className="sem-resultados" colSpan="9">Nenhum produto encontrado.</td></tr>
+                                <tr><td className="sem-resultados" colSpan="7">Nenhum produto encontrado.</td></tr>
                             )}
                         </tbody>
                     </table>
                 </div>
 
+                <div className="produtos-cards">
+                    {produtosDaPagina.map((produto) => {
+                        const situacao = situacoesEstoque[classificarEstoque(produto)];
+                        return (
+                            <article key={`card-${produto.id}`} className={produto.status === "INACTIVE" ? "produto-inativo" : ""}>
+                                <header>
+                                    <Link className="produto-card-link" to={`/produtos/${produto.id}`}><small>#{String(produto.id).padStart(3, "0")} · {produto.sku}</small><strong>{produto.name}</strong><span>{produto.description}</span></Link>
+                                    <span className={`estoque-badge ${situacao.classe}`}>{situacao.rotulo}</span>
+                                </header>
+                                <dl>
+                                    <div><dt>Preço</dt><dd>{formatarMoeda(produto.price)}</dd></div>
+                                    <div><dt>Categoria</dt><dd>{rotuloCategoria(produto.category)}</dd></div>
+                                    <div><dt>Estoque atual</dt><dd>{produto.stockQuantity} un.</dd></div>
+                                    <div><dt>Estoque mínimo</dt><dd>{produto.minStockQuantity} un.</dd></div>
+                                    <div><dt>Status</dt><dd><span className={`status-badge ${produto.status === "ACTIVE" ? "ativo" : "inativo"}`}>{produto.status === "ACTIVE" ? "ATIVO" : "INATIVO"}</span></dd></div>
+                                    <div className="codigo"><dt>Código de barras</dt><dd><code>{produto.gtin || "Não informado"}</code>{produto.gtin && <button className={codigoCopiado === produto.id ? "copiado" : ""} type="button" onClick={() => copiarCodigoBarras(produto)} aria-label={`Copiar código de barras de ${produto.name}`}><Copy size={14}/></button>}</dd></div>
+                                </dl>
+                                <footer>
+                                    <button type="button" onClick={() => setProdutoGerenciando(produto)}><MoreHorizontal size={17}/> Gerenciar produto</button>
+                                </footer>
+                            </article>
+                        );
+                    })}
+                    {produtosDaPagina.length === 0 && <div className="produtos-cards-vazio">Nenhum produto encontrado.</div>}
+                </div>
+
                 <footer className="produtos-paginacao">
                     <span>Exibindo {produtosDaPagina.length} de {produtosFiltrados.length} registro(s)</span>
                     <div>
-                        <button type="button" onClick={() => setPagina((valor) => Math.max(1, valor - 1))} disabled={paginaAtual === 1} aria-label="Página anterior">
-                            <span className="paginacao-seta" aria-hidden="true">←</span>
-                        </button>
+                        <button type="button" onClick={() => setPagina((valor) => Math.max(1, valor - 1))} disabled={paginaAtual === 1} aria-label="Página anterior"><ChevronLeft size={18}/></button>
                         <strong>Página {paginaAtual} de {totalPaginas}</strong>
-                        <button type="button" onClick={() => setPagina((valor) => Math.min(totalPaginas, valor + 1))} disabled={paginaAtual === totalPaginas} aria-label="Próxima página">
-                            <span className="paginacao-seta" aria-hidden="true">→</span>
-                        </button>
+                        <button type="button" onClick={() => setPagina((valor) => Math.min(totalPaginas, valor + 1))} disabled={paginaAtual === totalPaginas} aria-label="Próxima página"><ChevronRight size={18}/></button>
                     </div>
                 </footer>
             </section>
 
-            {modalAberto && (
-                <div className="modal-fundo" role="presentation" onMouseDown={(evento) => evento.target === evento.currentTarget && fecharModal()}>
-                    <section className="produto-modal" role="dialog" aria-modal="true" aria-labelledby="produto-modal-titulo">
-                        <div className="janela-titulo">
-                            <strong id="produto-modal-titulo">{produtoEditando ? "Editar produto" : "Novo produto"}</strong>
-                            <button className="modal-fechar" type="button" onClick={fecharModal} aria-label="Fechar"><X size={16}/></button>
+            {produtoGerenciando && (
+                <div className="produtos-gerenciar-fundo" role="presentation" onMouseDown={(evento) => evento.target === evento.currentTarget && setProdutoGerenciando(null)}>
+                    <section className="produtos-gerenciar-modal" role="dialog" aria-modal="true" aria-labelledby="produto-gerenciar-titulo">
+                        <header>
+                            <div><small>PAINEL OPERACIONAL</small><strong id="produto-gerenciar-titulo">Gerenciar produto</strong></div>
+                            <button type="button" onClick={() => setProdutoGerenciando(null)} aria-label="Fechar"><X size={18}/></button>
+                        </header>
+                        <div className="produtos-gerenciar-identidade">
+                            <span><PackageOpen size={25}/></span>
+                            <div><small>{produtoGerenciando.sku}</small><strong>{produtoGerenciando.name}</strong><p>{produtoGerenciando.stockQuantity} un. em estoque · mínimo {produtoGerenciando.minStockQuantity}</p></div>
+                            <b className={`estoque-badge ${situacoesEstoque[classificarEstoque(produtoGerenciando)].classe}`}>{situacoesEstoque[classificarEstoque(produtoGerenciando)].rotulo}</b>
                         </div>
-                        <form onSubmit={salvarProduto}>
-                            <fieldset>
-                                <legend>Dados do produto</legend>
-                                <div className="form-grid">
-                                    <label className="form-campo-largo">
-                                        <span>Nome *</span>
-                                        <input required maxLength="100" value={formulario.name} onChange={(evento) => setFormulario({ ...formulario, name: evento.target.value })}/>
-                                    </label>
-                                    <label className="form-campo-largo">
-                                        <span>Descrição *</span>
-                                        <textarea required rows="3" value={formulario.description} onChange={(evento) => setFormulario({ ...formulario, description: evento.target.value })}/>
-                                    </label>
-                                    <label>
-                                        <span>SKU *</span>
-                                        <input required value={formulario.sku} onChange={(evento) => setFormulario({ ...formulario, sku: evento.target.value.toUpperCase() })}/>
-                                    </label>
-                                    <label>
-                                        <span>GTIN / código de barras</span>
-                                        <input inputMode="numeric" maxLength="14" value={formulario.gtin} onChange={(evento) => setFormulario({ ...formulario, gtin: evento.target.value.replace(/\D/g, "") })}/>
-                                    </label>
-                                    <label>
-                                        <span>Categoria *</span>
-                                        <select value={formulario.category} onChange={(evento) => setFormulario({ ...formulario, category: evento.target.value })}>
-                                            {categorias.map((item) => <option key={item.valor} value={item.valor}>{item.rotulo}</option>)}
-                                        </select>
-                                    </label>
-                                    <label>
-                                        <span>Estoque mínimo *</span>
-                                        <input required type="number" min="10" value={formulario.minStockQuantity} onChange={(evento) => setFormulario({ ...formulario, minStockQuantity: evento.target.value })}/>
-                                        <small>O backend exige no mínimo 10.</small>
-                                    </label>
-                                    <label>
-                                        <span>Preço (R$) *</span>
-                                        <input required inputMode="numeric" placeholder="0,00" value={formulario.price} onChange={(evento) => setFormulario({ ...formulario, price: formatarCampoMonetario(evento.target.value) })}/>
-                                    </label>
-                                </div>
-                            </fieldset>
-                            {erroFormulario && <p className="form-erro" role="alert"><AlertTriangle size={16}/> {erroFormulario}</p>}
-                            <p className="form-aviso">O estoque inicial é zero. Entradas e saídas são registradas em Movimentações.</p>
-                            <div className="modal-botoes">
-                                <button className="win98-button" type="button" onClick={fecharModal}><X size={16}/> Cancelar</button>
-                                <button className="win98-button primario" type="submit"><Save size={16}/> Salvar produto</button>
+                        <div className="produtos-gerenciar-secao">
+                            <small>CADASTRO E CONSULTA</small>
+                            <div>
+                                <button type="button" onClick={() => navigate(`/produtos/${produtoGerenciando.id}`)}><Eye size={18}/><span><strong>Abrir detalhes</strong><small>Histórico, vendas e informações completas</small></span></button>
+                                <button type="button" onClick={editarProdutoGerenciado}><Pencil size={18}/><span><strong>Editar cadastro</strong><small>Nome, categoria, preço e estoque mínimo</small></span></button>
                             </div>
-                        </form>
+                        </div>
+                        <div className="produtos-gerenciar-secao estoque">
+                            <small>CONTROLE DE ESTOQUE</small>
+                            <div>
+                                <button className="entrada" type="button" onClick={() => abrirMovimentacao(produtoGerenciando, "ENTRY")}><ArrowDownToLine size={18}/><span><strong>Registrar entrada</strong><small>Adicionar unidades ao estoque</small></span></button>
+                                <button className="saida" type="button" disabled={produtoGerenciando.stockQuantity <= 0} onClick={() => abrirMovimentacao(produtoGerenciando, "EXIT")}><ArrowUpFromLine size={18}/><span><strong>Registrar saída</strong><small>{produtoGerenciando.stockQuantity <= 0 ? "Indisponível: produto sem estoque" : "Retirar unidades com justificativa"}</small></span></button>
+                            </div>
+                        </div>
+                        <footer>
+                            <button className={produtoGerenciando.status === "ACTIVE" ? "inativar" : "ativar"} type="button" onClick={alterarStatusProdutoGerenciado}><Power size={17}/>{produtoGerenciando.status === "ACTIVE" ? "Inativar produto" : "Ativar produto"}</button>
+                            <button type="button" onClick={() => setProdutoGerenciando(null)}>Fechar painel</button>
+                        </footer>
                     </section>
                 </div>
             )}
+
+            {produtoEditando && <EditarProdutoModal key={produtoEditando.id} produto={produtoEditando} aoFechar={fecharModal} aoSalvar={concluirEdicao}/>}
 
             {confirmacao && (
                 <div className="modal-fundo" role="presentation">

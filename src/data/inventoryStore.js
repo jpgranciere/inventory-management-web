@@ -132,11 +132,25 @@ export function getSales() {
     return readStorage(STORAGE_KEYS.sales, []).map(normalizeSale);
 }
 
-export function getStockMovements() {
-    return readStorage(STORAGE_KEYS.stockMovements, []);
+function normalizeStockMovement(movement) {
+    const saleMatch = String(movement.observation || "").match(/Venda #(\d+)/i);
+    const origin = movement.origin || (saleMatch ? "SALE" : "MANUAL");
+    return {
+        ...movement,
+        origin,
+        movementReason: movement.movementReason || (origin === "SALE" ? "SALE" : "OTHER"),
+        referenceType: movement.referenceType || (origin === "SALE" ? "SALE" : null),
+        referenceId: movement.referenceId ?? (saleMatch ? Number(saleMatch[1]) : null),
+        previousStockQuantity: movement.previousStockQuantity ?? null,
+        resultingStockQuantity: movement.resultingStockQuantity ?? null
+    };
 }
 
-export function registerStockMovement({ productId, movementType, quantity, observation }) {
+export function getStockMovements() {
+    return readStorage(STORAGE_KEYS.stockMovements, []).map(normalizeStockMovement);
+}
+
+export function registerStockMovement({ productId, movementType, quantity, observation, movementReason }) {
     const products = getProducts();
     const product = products.find((item) => item.id === productId);
     const normalizedQuantity = Number(quantity);
@@ -151,7 +165,20 @@ export function registerStockMovement({ productId, movementType, quantity, obser
         throw new InventoryError("INSUFFICIENT_STOCK", `Estoque insuficiente. Disponível: ${product.stockQuantity} unidade(s).`);
     }
 
+    const validReasons = new Set(["PURCHASE", "RETURN", "ADJUSTMENT", "LOSS", "DAMAGE", "INTERNAL_USE", "OTHER"]);
+    const normalizedReason = movementReason || (movementType === "ENTRY" ? "PURCHASE" : "OTHER");
+    if (!validReasons.has(normalizedReason)) {
+        throw new InventoryError("INVALID_STOCK_MOVEMENT_REASON", "Selecione um motivo válido para a movimentação.");
+    }
+
+    const normalizedObservation = observation?.trim() || "";
+    if (["LOSS", "DAMAGE", "ADJUSTMENT", "OTHER"].includes(normalizedReason) && !normalizedObservation) {
+        throw new InventoryError("STOCK_MOVEMENT_OBSERVATION_REQUIRED", "Informe uma observação para justificar esta movimentação.");
+    }
+
     const movements = getStockMovements();
+    const delta = movementType === "ENTRY" ? normalizedQuantity : -normalizedQuantity;
+    const resultingStockQuantity = product.stockQuantity + delta;
     const movement = {
         id: nextId(movements),
         productId: product.id,
@@ -159,12 +186,17 @@ export function registerStockMovement({ productId, movementType, quantity, obser
         sku: product.sku,
         quantity: normalizedQuantity,
         movementType,
-        observation: observation?.trim() || "Sem observação",
+        origin: "MANUAL",
+        movementReason: normalizedReason,
+        referenceType: null,
+        referenceId: null,
+        previousStockQuantity: product.stockQuantity,
+        resultingStockQuantity,
+        observation: normalizedObservation || "Sem observação",
         movementDate: new Date().toISOString()
     };
-    const delta = movementType === "ENTRY" ? normalizedQuantity : -normalizedQuantity;
     const updatedProducts = products.map((item) => item.id === productId
-        ? { ...item, stockQuantity: item.stockQuantity + delta }
+        ? { ...item, stockQuantity: resultingStockQuantity }
         : item);
 
     writeStorage(STORAGE_KEYS.products, updatedProducts);
@@ -380,16 +412,25 @@ export function registerSale({ items, paymentsRequests }) {
     });
     const movements = getStockMovements();
     const firstMovementId = nextId(movements);
-    const saleMovements = saleItems.map((item, index) => ({
-        id: firstMovementId + index,
-        productId: item.productId,
-        productName: item.productName,
-        sku: item.sku,
-        quantity: item.quantity,
-        movementType: "EXIT",
-        observation: `Venda #${sale.id} · Caixa #${cashRegister.id}`,
-        movementDate: sale.createdAt
-    }));
+    const saleMovements = saleItems.map((item, index) => {
+        const product = products.find((record) => record.id === item.productId);
+        return {
+            id: firstMovementId + index,
+            productId: item.productId,
+            productName: item.productName,
+            sku: item.sku,
+            quantity: item.quantity,
+            movementType: "EXIT",
+            origin: "SALE",
+            movementReason: "SALE",
+            referenceType: "SALE",
+            referenceId: sale.id,
+            previousStockQuantity: product?.stockQuantity ?? null,
+            resultingStockQuantity: product ? product.stockQuantity - item.quantity : null,
+            observation: `Venda #${sale.id} · Caixa #${cashRegister.id}`,
+            movementDate: sale.createdAt
+        };
+    });
     writeStorage(STORAGE_KEYS.products, updatedProducts);
     writeStorage(STORAGE_KEYS.stockMovements, [...saleMovements, ...movements]);
     writeStorage(STORAGE_KEYS.sales, [sale, ...sales]);
@@ -400,7 +441,7 @@ export function getCashRegisterClosings() {
     return readStorage(STORAGE_KEYS.cashClosings, []);
 }
 
-export function closeCashRegister(cashRegisterId) {
+export function closeCashRegister(cashRegisterId, reconciliation = {}) {
     const cashRegisters = getCashRegisters();
     const cashRegister = cashRegisters.find((item) => item.id === cashRegisterId);
     if (!cashRegister || cashRegister.cashRegisterStatus !== "OPEN") {
@@ -408,6 +449,25 @@ export function closeCashRegister(cashRegisterId) {
     }
 
     const summary = getCashRegisterSummary(cashRegisterId);
+    const countedCashBalance = roundMoney(
+        reconciliation.countedCashBalance ?? summary.expectedCashBalance
+    );
+    if (!Number.isFinite(countedCashBalance) || countedCashBalance < 0) {
+        throw new InventoryError("INVALID_COUNTED_CASH_BALANCE", "Informe um saldo contado válido.");
+    }
+
+    const cashDifference = roundMoney(countedCashBalance - summary.expectedCashBalance);
+    const discrepancyReason = reconciliation.discrepancyReason?.trim() || "";
+    if (Math.abs(cashDifference) >= 0.01 && !discrepancyReason) {
+        throw new InventoryError("CASH_DISCREPANCY_REASON_REQUIRED", "Informe uma justificativa para a diferença encontrada.");
+    }
+    if (discrepancyReason.length > 255) {
+        throw new InventoryError("CASH_DISCREPANCY_REASON_TOO_LONG", "A justificativa deve ter no máximo 255 caracteres.");
+    }
+
+    const reconciliationStatus = Math.abs(cashDifference) < 0.01
+        ? "MATCHED"
+        : cashDifference > 0 ? "SURPLUS" : "SHORTAGE";
     const closedAt = new Date().toISOString();
     const updatedRegisters = cashRegisters.map((item) => item.id === cashRegisterId
         ? { ...item, cashRegisterStatus: "CLOSED", closedAt }
@@ -417,9 +477,14 @@ export function closeCashRegister(cashRegisterId) {
         id: nextId(closings),
         cashRegisterId,
         referenceDate: cashRegister.openedAt.slice(0, 10),
+        openedAt: cashRegister.openedAt,
         closedAt,
         openingBalance: cashRegister.openingBalance,
         ...summary,
+        countedCashBalance,
+        cashDifference,
+        discrepancyReason,
+        reconciliationStatus,
         cashRegisterStatus: "CLOSED"
     };
 

@@ -1,0 +1,245 @@
+.relatorios-page {
+    min-height: calc(100vh - 58px);
+    padding: 16px;
+    background:
+        linear-gradient(rgb(26 24 21 / 4%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(26 24 21 / 4%) 1px, transparent 1px),
+        var(--zapas-cream, #f2ead8);
+    background-size: 20px 20px;
+    color: var(--zapas-charcoal, #1a1815);
+}
+
+.relatorios-cabecalho {
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 16px;
+    background: linear-gradient(112deg, #a92f26 0 66%, #c84e43 66% 70%, #8e211b 70%);
+    color: #fffaf0;
+    border: 4px solid #1a1815;
+    box-shadow: 6px 6px 0 #1a1815;
+}
+
+.relatorios-identidade,
+.relatorios-acoes,
+.relatorios-identidade > div:first-child,
+.relatorios-janela > header > div {
+    display: flex;
+    align-items: center;
+}
+
+.relatorios-identidade { min-width: 0; gap: 13px; }
+.relatorios-identidade > span {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: grid;
+    place-items: center;
+    background: #f2ead8;
+    color: #a92f26;
+    border: 3px solid #1a1815;
+    box-shadow: 4px 4px 0 #1a1815;
+    transform: rotate(-2deg);
+}
+.relatorios-identidade small { font: 900 10px "Segoe UI", Arial, sans-serif; letter-spacing: 1.2px; }
+.relatorios-identidade h1 { margin-top: 3px; font-family: Impact, "Arial Narrow", sans-serif; font-size: 34px; font-weight: 500; letter-spacing: 1px; line-height: .95; text-transform: uppercase; }
+.relatorios-identidade p { margin-top: 6px; font: 700 12px "Segoe UI", Arial, sans-serif; }
+
+.relatorios-acoes { flex: 0 0 auto; gap: 10px; }
+.relatorios-acoes label {
+    min-width: 210px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2px 7px;
+    padding: 6px 8px;
+    background: #f2ead8;
+    color: #1a1815;
+    border: 3px solid #1a1815;
+    box-shadow: 4px 4px 0 #1a1815;
+}
+.relatorios-acoes label > svg { grid-row: 1 / span 2; color: #a92f26; }
+.relatorios-acoes label > span { font: 900 9px "Segoe UI", Arial, sans-serif; letter-spacing: .7px; text-transform: uppercase; }
+.relatorios-acoes select { min-width: 0; padding: 2px 20px 2px 0; background: transparent; color: #1a1815; border: 0; border-bottom: 1px solid #1a1815; border-radius: 0; outline: 0; font: 800 13px "Segoe UI", Arial, sans-serif; }
+.relatorios-acoes button {
+    min-height: 51px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 13px;
+    background: #dfbf38;
+    color: #1a1815;
+    border: 3px solid #1a1815;
+    box-shadow: 4px 4px 0 #1a1815;
+    font: 900 12px "Segoe UI", Arial, sans-serif;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.relatorios-acoes button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #1a1815; }
+.relatorios-acoes button:disabled { background: #bdb5a4; color: #6f685c; cursor: not-allowed; }
+
+.relatorios-faixa-periodo {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 7px 10px;
+    background: #1a1815;
+    color: #fffaf0;
+    border-left: 8px solid #dfbf38;
+}
+.relatorios-faixa-periodo > span { display: flex; align-items: center; gap: 5px; color: #dfbf38; font-size: 10px; font-weight: 900; letter-spacing: .8px; }
+.relatorios-faixa-periodo > strong { font-size: 13px; text-transform: uppercase; }
+.relatorios-faixa-periodo > small { color: #ded5c2; font-size: 11px; text-align: right; }
+
+.relatorios-indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 14px;
+}
+.relatorios-indicadores article {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px;
+    background: #fffaf0;
+    border: 3px solid #1a1815;
+    box-shadow: 4px 4px 0 #1a1815;
+}
+.relatorios-indicadores article > span { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; color: #fffaf0; border: 2px solid #1a1815; }
+.relatorios-indicadores article.receita > span { background: #a92f26; }
+.relatorios-indicadores article.vendas > span { background: #2f5e8e; }
+.relatorios-indicadores article.ticket > span { background: #74720e; }
+.relatorios-indicadores article.unidades > span { background: #476c3d; }
+.relatorios-indicadores article > div { min-width: 0; display: flex; flex-direction: column; }
+.relatorios-indicadores small { color: #625b50; font: 900 10px "Segoe UI", Arial, sans-serif; letter-spacing: .45px; text-transform: uppercase; }
+.relatorios-indicadores strong { overflow: hidden; margin-top: 2px; font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(20px, 2vw, 29px); font-weight: 500; letter-spacing: .5px; line-height: 1.05; text-overflow: ellipsis; white-space: nowrap; }
+.relatorios-indicadores p { margin-top: 3px; color: #625b50; font: 700 11px "Segoe UI", Arial, sans-serif; }
+
+.relatorios-grade-principal,
+.relatorios-grade-secundaria {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+}
+.relatorios-grade-principal { grid-template-columns: minmax(0, 1.55fr) minmax(320px, .85fr); }
+.relatorios-grade-secundaria { grid-template-columns: minmax(400px, .92fr) minmax(0, 1.28fr); }
+
+.relatorios-janela {
+    min-width: 0;
+    background: #eee3cf;
+    border: 3px solid #1a1815;
+    box-shadow: 5px 5px 0 #1a1815;
+}
+.relatorios-janela > header {
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 9px;
+    background: #a92f26;
+    color: #fffaf0;
+    border-bottom: 3px solid #1a1815;
+}
+.relatorios-janela > header > div { gap: 7px; }
+.relatorios-janela > header h2 { font: 900 14px "Segoe UI", Arial, sans-serif; text-transform: uppercase; }
+.relatorios-janela > header > span { padding: 3px 5px; background: #fffaf0; color: #1a1815; border: 1px solid #1a1815; font: 900 9px "Segoe UI", Arial, sans-serif; letter-spacing: .45px; }
+
+.relatorios-grafico {
+    height: 245px;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding: 18px 14px 12px;
+    overflow-x: auto;
+    background:
+        repeating-linear-gradient(to top, transparent 0 43px, rgb(26 24 21 / 13%) 43px 44px),
+        #fffaf0;
+}
+.relatorios-barra-coluna { min-width: 54px; flex: 1 0 54px; display: grid; grid-template-rows: 31px minmax(120px, 1fr) 20px; gap: 5px; align-items: end; text-align: center; }
+.relatorios-barra-coluna > strong { overflow: hidden; font: 800 9px "Segoe UI", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.relatorios-barra-coluna > div { height: 100%; display: flex; align-items: flex-end; padding: 0 7px; border-bottom: 3px solid #1a1815; }
+.relatorios-barra-coluna > div > span { width: 100%; min-height: 8px; display: block; background: linear-gradient(90deg, #8e211b, #c84e43); border: 2px solid #1a1815; border-bottom: 0; }
+.relatorios-barra-coluna > small { font: 800 10px "Segoe UI", Arial, sans-serif; }
+
+.relatorios-vazio { min-height: 245px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #625b50; text-align: center; }
+.relatorios-vazio strong { color: #1a1815; text-transform: uppercase; }
+.relatorios-vazio span { font-size: 12px; }
+
+.relatorios-pagamentos-lista { display: grid; gap: 12px; padding: 15px; }
+.relatorios-pagamentos-lista > div > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.relatorios-pagamentos-lista > div > div:first-child > strong { font: 900 14px "Segoe UI", Arial, sans-serif; }
+.relatorios-pagamento-marca { min-width: 76px; display: inline-block; padding: 4px 6px; color: #fffaf0; border: 2px solid #1a1815; font: 900 10px "Segoe UI", Arial, sans-serif; text-align: center; text-transform: uppercase; }
+.relatorios-pagamento-marca.pix, .relatorios-progresso span.pix { background: #287a74; }
+.relatorios-pagamento-marca.debito, .relatorios-progresso span.debito { background: #476c3d; }
+.relatorios-pagamento-marca.credito, .relatorios-progresso span.credito { background: #2f5e8e; }
+.relatorios-pagamento-marca.dinheiro, .relatorios-progresso span.dinheiro { background: #74720e; }
+.relatorios-progresso { height: 12px; margin-top: 6px; background: #cfc5b2; border: 2px solid #1a1815; }
+.relatorios-progresso span { height: 100%; display: block; min-width: 0; }
+.relatorios-pagamentos-lista small { display: block; margin-top: 4px; color: #625b50; font: 800 10px "Segoe UI", Arial, sans-serif; text-align: right; }
+
+.relatorios-tabela-container { overflow-x: auto; }
+.relatorios-tabela-container table { width: 100%; min-width: 430px; border-collapse: collapse; background: #fffaf0; font: 700 12px "Segoe UI", Arial, sans-serif; }
+.relatorios-tabela-container th, .relatorios-tabela-container td { padding: 8px 9px; border-right: 1px solid #625b50; border-bottom: 1px solid #625b50; text-align: left; }
+.relatorios-tabela-container th { background: #1a1815; color: #fffaf0; font-size: 10px; letter-spacing: .45px; text-transform: uppercase; }
+.relatorios-tabela-container tbody tr:nth-child(even) { background: #eee3cf; }
+.relatorios-tabela-container td:first-child strong { color: #a92f26; font-size: 14px; }
+.relatorios-tabela-container td:nth-child(3), .relatorios-tabela-container td:nth-child(4) { font-weight: 900; white-space: nowrap; }
+.relatorios-tabela-container td b, .relatorios-tabela-container td small { display: block; }
+.relatorios-tabela-container td small { margin-top: 2px; color: #625b50; font-size: 10px; }
+.relatorios-tabela-vazia { height: 150px; color: #625b50; text-align: center !important; }
+
+.relatorios-estoque-resumo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 11px; border-bottom: 2px solid #1a1815; }
+.relatorios-estoque-resumo > div { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 2px solid #1a1815; font: 800 11px "Segoe UI", Arial, sans-serif; }
+.relatorios-estoque-resumo > div.alerta { background: #ebc8b7; color: #8e211b; }
+.relatorios-estoque-resumo > div.parado { background: #d8c7a9; color: #1a1815; }
+.relatorios-estoque-resumo strong { font-size: 17px; }
+.relatorios-estoque-colunas { display: grid; grid-template-columns: 1fr 1fr; }
+.relatorios-estoque-colunas > section:first-child { border-right: 2px solid #1a1815; }
+.relatorios-estoque-colunas h3 { padding: 6px 9px; background: #d8c7a9; border-bottom: 2px solid #1a1815; font: 900 10px "Segoe UI", Arial, sans-serif; letter-spacing: .5px; }
+.relatorios-estoque-colunas ul { margin: 0; padding: 0; list-style: none; }
+.relatorios-estoque-colunas li { min-height: 45px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; background: #fffaf0; border-bottom: 1px solid #8a8173; }
+.relatorios-estoque-colunas li:last-child { border-bottom: 0; }
+.relatorios-estoque-colunas li > span { min-width: 0; display: flex; flex-direction: column; }
+.relatorios-estoque-colunas li strong { overflow: hidden; font: 800 11px "Segoe UI", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.relatorios-estoque-colunas li small { margin-top: 2px; color: #625b50; font: 700 9px "Segoe UI", Arial, sans-serif; }
+.relatorios-estoque-colunas li > b { min-width: 53px; padding: 4px; border: 2px solid #1a1815; font: 900 10px "Segoe UI", Arial, sans-serif; text-align: center; white-space: nowrap; }
+.relatorios-estoque-colunas li > b.zerado { background: #a92f26; color: #fffaf0; }
+.relatorios-estoque-colunas li > b.baixo { background: #dfbf38; }
+.relatorios-estoque-colunas li > b.neutro { background: #d8c7a9; }
+.relatorios-estoque-colunas li.sem-registros { min-height: 90px; justify-content: center; color: #625b50; font: 700 11px "Segoe UI", Arial, sans-serif; text-align: center; }
+
+@media (max-width: 1180px) {
+    .relatorios-cabecalho { align-items: stretch; flex-direction: column; }
+    .relatorios-acoes { align-self: flex-start; }
+    .relatorios-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .relatorios-grade-principal, .relatorios-grade-secundaria { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+    .relatorios-page { padding: 10px; }
+    .relatorios-cabecalho { padding: 12px; }
+    .relatorios-identidade { align-items: flex-start; }
+    .relatorios-identidade h1 { font-size: 29px; }
+    .relatorios-acoes { width: 100%; align-items: stretch; flex-direction: column; }
+    .relatorios-acoes label, .relatorios-acoes button { width: 100%; }
+    .relatorios-faixa-periodo { grid-template-columns: 1fr; gap: 5px; }
+    .relatorios-faixa-periodo > small { text-align: left; }
+    .relatorios-indicadores { grid-template-columns: 1fr; }
+    .relatorios-janela > header { align-items: flex-start; flex-direction: column; }
+    .relatorios-estoque-resumo, .relatorios-estoque-colunas { grid-template-columns: 1fr; }
+    .relatorios-estoque-colunas > section:first-child { border-right: 0; border-bottom: 2px solid #1a1815; }
+}
+
+@media (max-width: 400px) {
+    .relatorios-identidade > span { width: 46px; height: 46px; flex-basis: 46px; }
+    .relatorios-identidade small { font-size: 8px; }
+    .relatorios-identidade p { font-size: 11px; }
+}

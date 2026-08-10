@@ -5,6 +5,7 @@ import {
     CreditCard,
     CornerDownLeft,
     ExternalLink,
+    Printer,
     QrCode,
     ScanBarcode,
     ShoppingCart,
@@ -29,6 +30,10 @@ const rotulosPagamento = Object.fromEntries(formasPagamento.map(({ value, label 
 
 function moeda(valor = 0) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
+}
+
+function dataHora(valor) {
+    return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(valor));
 }
 
 function paraCentavos(valor) {
@@ -236,6 +241,16 @@ function PDV() {
         setPagamentosVenda([]);
         setErro("");
         setUltimoProduto(null);
+    }
+
+    function fecharPosVenda() {
+        setSucesso(null);
+        requestAnimationFrame(() => leitorRef.current?.focus());
+    }
+
+    function imprimirCupom() {
+        window.print();
+        fecharPosVenda();
     }
 
     function finalizarVenda() {
@@ -476,7 +491,7 @@ function PDV() {
             {sucesso && (
                 <div className="pdv-modal-fundo">
                     <section className="pdv-sucesso" role="dialog" aria-modal="true" aria-labelledby="pdv-sucesso-titulo">
-                        <div className="pdv-titulo"><strong id="pdv-sucesso-titulo">Venda concluída</strong><button className="modal-fechar" type="button" onClick={() => setSucesso(null)} aria-label="Fechar"><X size={16}/></button></div>
+                        <div className="pdv-titulo"><strong id="pdv-sucesso-titulo">Venda concluída</strong><button className="modal-fechar" type="button" onClick={fecharPosVenda} aria-label="Fechar"><X size={16}/></button></div>
                         <CheckCircle2 size={58}/>
                         <h2>Venda registrada com sucesso!</h2>
                         <p>Venda: <strong>#{String(sucesso.id).padStart(4, "0")}</strong> · Caixa <strong>#{sucesso.cashRegisterId}</strong></p>
@@ -493,7 +508,21 @@ function PDV() {
                         {sucesso.payments.reduce((soma, pagamento) => soma + pagamento.changeAmount, 0) > 0 && (
                             <p className="pdv-troco-destaque">Troco total: <strong>{moeda(sucesso.payments.reduce((soma, pagamento) => soma + pagamento.changeAmount, 0))}</strong></p>
                         )}
-                        <button className="pdv-button finalizar" type="button" onClick={() => setSucesso(null)}>Nova venda</button>
+                        <div className="pdv-impressao-pergunta">
+                            <Printer size={24}/>
+                            <div><strong>Deseja imprimir o cupom?</strong><span>Comprovante não fiscal em formato térmico de 80 mm.</span></div>
+                        </div>
+
+                        <section className="pdv-cupom" aria-label={`Cupom não fiscal da venda ${sucesso.id}`}>
+                            <header><strong>ZAPAS</strong><span>CONTROLE DE ESTOQUE E VENDAS</span><b>COMPROVANTE NÃO FISCAL</b></header>
+                            <dl><div><dt>VENDA</dt><dd>#{String(sucesso.id).padStart(4, "0")}</dd></div><div><dt>CAIXA</dt><dd>#{sucesso.cashRegisterId}</dd></div><div><dt>EMISSÃO</dt><dd>{dataHora(sucesso.createdAt)}</dd></div></dl>
+                            <div className="pdv-cupom-itens"><div className="pdv-cupom-linha-cabecalho"><span>ITEM</span><span>VALOR</span></div>{sucesso.items.map((item, indice) => <article key={`${item.productId}-cupom-${indice}`}><strong>{item.productName}</strong><div><span>{item.quantity} × {moeda(item.unitPrice)}</span><b>{moeda(item.subTotal)}</b></div></article>)}</div>
+                            <div className="pdv-cupom-pagamentos">{sucesso.payments.map((pagamento) => <p key={`${pagamento.paymentMethod}-cupom`}><span>{rotulosPagamento[pagamento.paymentMethod]}</span><strong>{moeda(pagamento.amount)}</strong></p>)}</div>
+                            <div className="pdv-cupom-totais"><p><span>TOTAL</span><strong>{moeda(sucesso.total)}</strong></p><p><span>RECEBIDO</span><strong>{moeda(sucesso.payments.reduce((soma, pagamento) => soma + pagamento.amountReceived, 0))}</strong></p><p><span>TROCO</span><strong>{moeda(sucesso.payments.reduce((soma, pagamento) => soma + pagamento.changeAmount, 0))}</strong></p></div>
+                            <footer><span>DOCUMENTO SEM VALOR FISCAL</span><strong>OBRIGADO PELA PREFERÊNCIA</strong></footer>
+                        </section>
+
+                        <div className="pdv-sucesso-acoes"><button className="pdv-button" type="button" onClick={fecharPosVenda}>Não imprimir</button><button className="pdv-button finalizar" type="button" onClick={imprimirCupom}><Printer size={17}/> Imprimir cupom</button></div>
                     </section>
                 </div>
             )}

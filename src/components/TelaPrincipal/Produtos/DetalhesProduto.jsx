@@ -11,6 +11,7 @@ import {
     ClipboardList,
     PackageCheck,
     PackageSearch,
+    Pencil,
     ReceiptText,
     ScanBarcode,
     ShoppingCart,
@@ -19,6 +20,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getProducts, getSales, getStockMovements } from "../../../data/inventoryStore";
+import EditarProdutoModal from "./EditarProdutoModal";
 
 const categorias = {
     ELETRONICOS: "Eletrônicos",
@@ -62,6 +64,7 @@ function DetalhesProduto() {
     const { id } = useParams();
     const produtoId = Number(id);
     const [dados, setDados] = useState(() => lerDetalhes(produtoId));
+    const [editando, setEditando] = useState(false);
 
     useEffect(() => {
         function sincronizarDados() {
@@ -128,7 +131,10 @@ function DetalhesProduto() {
                         <p>Estoque, movimentações e desempenho comercial</p>
                     </div>
                 </div>
-                <Link className="produto-detalhes-voltar" to="/produtos"><ArrowLeft size={18}/> Voltar ao catálogo</Link>
+                <div className="produto-detalhes-acoes">
+                    <button className="produto-detalhes-editar" type="button" onClick={() => setEditando(true)}><Pencil size={18}/> Editar produto</button>
+                    <Link className="produto-detalhes-voltar" to="/produtos"><ArrowLeft size={18}/> Voltar ao catálogo</Link>
+                </div>
             </header>
 
             <section className="produto-ficha-principal">
@@ -256,6 +262,18 @@ function DetalhesProduto() {
                 <p><strong>Leitura operacional:</strong> os valores refletem os registros armazenados neste ambiente demonstrativo.</p>
                 <span>CONTROLE · ESTOQUE · OPERAÇÃO</span>
             </aside>
+
+            {editando && (
+                <EditarProdutoModal
+                    key={produto.id}
+                    produto={produto}
+                    aoFechar={() => setEditando(false)}
+                    aoSalvar={() => {
+                        setDados(lerDetalhes(produtoId));
+                        setEditando(false);
+                    }}
+                />
+            )}
         </main>
     );
 }

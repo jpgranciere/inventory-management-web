@@ -24,7 +24,7 @@
     content: "ПРОДУКТ";
     position: absolute;
     top: 50%;
-    right: 210px;
+    right: 360px;
     color: rgb(245 237 221 / 12%);
     font-size: clamp(42px, 7vw, 88px);
     font-weight: 950;
@@ -81,6 +81,7 @@
 }
 
 .produto-detalhes-voltar,
+.produto-detalhes-editar,
 .produto-historico-janela footer a,
 .produto-nao-encontrado a {
     position: relative;
@@ -99,11 +100,26 @@
 }
 
 .produto-detalhes-voltar:hover,
+.produto-detalhes-editar:hover,
 .produto-historico-janela footer a:hover,
 .produto-nao-encontrado a:hover {
     background: var(--zapas-cream);
     transform: translate(-2px, -2px);
     box-shadow: 6px 6px 0 var(--zapas-charcoal);
+}
+
+.produto-detalhes-acoes {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.produto-detalhes-editar {
+    background: var(--zapas-yellow, #dfbf38);
+    font: inherit;
+    cursor: pointer;
 }
 
 .produto-ficha-principal {
@@ -345,7 +361,7 @@
     .produto-detalhes-page { padding: 14px; }
     .produto-detalhes-cabecalho { align-items: stretch; flex-direction: column; padding: 18px; }
     .produto-detalhes-cabecalho::after { right: -16px; opacity: .55; }
-    .produto-detalhes-voltar { align-self: flex-start; }
+    .produto-detalhes-acoes { align-items: stretch; align-self: flex-start; flex-direction: column; }
     .produto-ficha-principal { grid-template-columns: 1fr; }
     .produto-ficha-marca { min-height: 96px; flex-direction: row; border-right: 0; border-bottom: 4px solid var(--zapas-charcoal); }
     .produto-ficha-titulo { flex-direction: column; }

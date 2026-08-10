@@ -11,6 +11,7 @@ import Movimentacoes from './components/TelaPrincipal/Movimentacoes/Movimentacoe
 import PDV from './components/TelaPrincipal/PDV/PDV.jsx'
 import Vendas from './components/TelaPrincipal/Vendas/Vendas.jsx'
 import Caixa from './components/TelaPrincipal/Caixa/Caixa.jsx'
+import Relatorios from './components/TelaPrincipal/Relatorios/Relatorios.jsx'
 import Login from './components/Login/Login.jsx'
 import Inicio from './components/TelaPrincipal/Inicio/Inicio.jsx'
 
@@ -86,7 +87,7 @@ function App() {
           <Route path="/pdv" element={<PDV />} />
           <Route path="/vendas" element={<Vendas />} />
           <Route path="/caixa" element={<Caixa />} />
-          <Route path="/relatorios" element={<Navigate to="/visao-geral" replace />} />
+          <Route path="/relatorios" element={<Relatorios />} />
           <Route path="/categorias" element={<Navigate to="/produtos" replace />} />
           <Route path="/usuarios" element={<Navigate to="/visao-geral" replace />} />
           <Route path="*" element={<Navigate to="/inicio" replace />} />

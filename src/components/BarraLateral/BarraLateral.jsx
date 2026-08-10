@@ -1,5 +1,6 @@
 import "./BarraLateral.css";
 import {
+  BarChart3,
   ChartNoAxesCombined,
   ClipboardList,
   ListRestart,
@@ -55,6 +56,11 @@ function BarraLateral({ minimizada, mobileAberto = false, aoNavegar }) {
                 <NavLink to="/vendas" onClick={aoNavegar}>
                     <ClipboardList size={20} strokeWidth={2.3}/>
                     <span>Histórico de Vendas</span>                    
+                </NavLink>
+
+                <NavLink to="/relatorios" onClick={aoNavegar}>
+                    <BarChart3 size={20} strokeWidth={2.3}/>
+                    <span>Relatórios</span>
                 </NavLink>
 
                 <NavLink to="/caixa" onClick={aoNavegar}>
