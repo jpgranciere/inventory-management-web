@@ -6,6 +6,7 @@ import BarraSuperior from './components/TelaPrincipal/BarraSuperior/BarraSuperio
 import Dashboard from './components/TelaPrincipal/Dashboard/Dashboard.jsx'
 import Produtos from './components/TelaPrincipal/Produtos/Produtos.jsx'
 import NovoProduto from './components/TelaPrincipal/Produtos/NovoProduto.jsx'
+import DetalhesProduto from './components/TelaPrincipal/Produtos/DetalhesProduto.jsx'
 import Movimentacoes from './components/TelaPrincipal/Movimentacoes/Movimentacoes.jsx'
 import PDV from './components/TelaPrincipal/PDV/PDV.jsx'
 import Vendas from './components/TelaPrincipal/Vendas/Vendas.jsx'
@@ -80,6 +81,7 @@ function App() {
           <Route path="/dashboard" element={<Navigate to="/visao-geral" replace />} />
           <Route path="/produtos" element={<Produtos />} />
           <Route path="/produtos/novo" element={<NovoProduto />} />
+          <Route path="/produtos/:id" element={<DetalhesProduto />} />
           <Route path="/movimentacoes" element={<Movimentacoes />} />
           <Route path="/pdv" element={<PDV />} />
           <Route path="/vendas" element={<Vendas />} />

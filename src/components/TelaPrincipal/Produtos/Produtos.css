@@ -243,14 +243,14 @@
 .produtos-tabela tbody tr.produto-inativo { color: #585858; }
 
 .produtos-tabela th:nth-child(1) { width: 5%; }
-.produtos-tabela th:nth-child(2) { width: 21%; }
+.produtos-tabela th:nth-child(2) { width: 18%; }
 .produtos-tabela th:nth-child(3) { width: 9%; }
 .produtos-tabela th:nth-child(4) { width: 16%; }
 .produtos-tabela th:nth-child(5) { width: 11%; }
 .produtos-tabela th:nth-child(6) { width: 10%; }
 .produtos-tabela th:nth-child(7) { width: 11%; }
 .produtos-tabela th:nth-child(8) { width: 8%; }
-.produtos-tabela th:nth-child(9) { width: 9%; }
+.produtos-tabela th:nth-child(9) { width: 12%; }
 
 .produto-nome { min-width: 0; }
 .produto-nome strong, .produto-nome span { display: block; }

@@ -3902,56 +3902,59 @@ textarea:focus {
 }
 
 /*
- * No PDV em desktop compacto, a página ocupa exatamente a área abaixo
- * da barra superior. Rolagens necessárias permanecem dentro do carrinho.
+ * PDV em notebooks e monitores com pouca altura.
+ * Mantém texto e controles em escala real; somente as áreas variáveis
+ * (itens e pagamentos) recebem rolagem interna.
  */
-@media (min-width: 1101px) and (max-width: 1440px),
-       (min-width: 1101px) and (max-height: 820px) {
+@media (min-width: 1101px) and (max-height: 820px) {
   body:has(.app-layout-pdv) {
     overflow: hidden;
   }
 
   .app-layout-pdv {
     position: fixed;
-    inset: 0 auto auto 0;
-    width: 125%;
-    height: 125dvh;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
     min-height: 0;
     overflow: hidden;
-    transform: scale(.8);
-    transform-origin: top left;
+    transform: none;
   }
 
   .app-layout-pdv .tela-principal {
-    height: 125dvh;
+    height: 100dvh;
     min-height: 0;
     overflow: hidden;
   }
 
   .app-layout-pdv .pdv-page {
-    height: calc(125dvh - 58px);
+    height: calc(100dvh - 58px);
     min-height: 0;
     display: flex;
     flex-direction: column;
+    padding: 12px;
     overflow: hidden;
   }
 
   .app-layout-pdv .pdv-cabecalho {
     flex: 0 0 auto;
+    min-height: 68px;
+    padding: 10px 14px;
   }
 
   .app-layout-pdv .pdv-layout {
     flex: 1 1 auto;
     min-height: 0;
+    margin-top: 12px;
     align-items: stretch;
   }
 
-  .app-layout-pdv .pdv-janela {
+  .app-layout-pdv .pdv-layout > .pdv-janela {
     min-height: 0;
     height: 100%;
   }
 
-  .app-layout-pdv .pdv-janela:first-child {
+  .app-layout-pdv .pdv-layout > .pdv-janela:first-child {
     display: flex;
     flex-direction: column;
   }
@@ -3959,7 +3962,30 @@ textarea:focus {
   .app-layout-pdv .pdv-leitor-area {
     flex: 1 1 auto;
     min-height: 0;
-    padding-block: 18px;
+    padding-block: 14px;
+  }
+
+  .app-layout-pdv .pdv-leitor-icone {
+    width: 96px;
+    height: 82px;
+    margin-bottom: 10px;
+  }
+
+  .app-layout-pdv .pdv-leitor-icone svg {
+    width: 58px;
+    height: 58px;
+  }
+
+  .app-layout-pdv .pdv-leitor-form {
+    margin-top: 14px;
+  }
+
+  .app-layout-pdv .pdv-leitor-exemplos {
+    margin-top: 8px;
+  }
+
+  .app-layout-pdv .pdv-ultimo-produto {
+    margin-top: 12px;
   }
 
   .app-layout-pdv .pdv-carrinho {
@@ -3971,9 +3997,9 @@ textarea:focus {
 
   .app-layout-pdv .pdv-itens {
     flex: 1 1 auto;
-    min-height: 72px;
+    min-height: 82px;
     max-height: none;
-    margin: 9px;
+    margin: 8px;
     overscroll-behavior: contain;
   }
 
@@ -3984,24 +4010,57 @@ textarea:focus {
 
   .app-layout-pdv .pdv-pagamento {
     flex: 0 0 auto;
-    padding: 0 9px 8px;
+    min-height: 0;
+    padding: 0 9px 7px;
+  }
+
+  .app-layout-pdv .pdv-pagamento-cabecalho {
+    margin-bottom: 3px;
+  }
+
+  .app-layout-pdv .pdv-pagamento-instrucao {
+    margin-bottom: 6px;
   }
 
   .app-layout-pdv .pdv-pagamento-opcoes button {
+    min-height: 48px;
     padding-block: 5px;
   }
 
+  .app-layout-pdv .pdv-pagamentos-lista {
+    max-height: min(132px, 19dvh);
+    margin-top: 7px;
+    overscroll-behavior: contain;
+  }
+
+  .app-layout-pdv .pdv-rateio-status {
+    margin-top: 7px;
+  }
+
   .app-layout-pdv .pdv-totais {
-    padding: 7px 9px;
+    padding: 8px 10px;
+  }
+
+  .app-layout-pdv .pdv-totais .pdv-total {
+    margin-top: 3px;
+    padding-top: 6px;
+    font-size: 20px;
   }
 
   .app-layout-pdv .pdv-resumo-final {
     flex: 0 0 auto;
     margin-top: auto;
+    background: #d8c7a9;
+    border-top: 3px solid var(--zapas-charcoal);
   }
 
   .app-layout-pdv .pdv-acoes {
-    padding: 0 9px 10px;
+    padding: 0 10px 10px;
+  }
+
+  .app-layout-pdv .pdv-acoes .pdv-button {
+    min-height: 42px;
+    font-size: 13px;
   }
 }
 
@@ -4313,4 +4372,609 @@ textarea:focus {
   height: 16px;
   display: block;
   pointer-events: none;
+}
+
+/*
+ * PDV orientado à conferência: o leitor vira uma faixa de captura e o
+ * carrinho passa a ser a principal área visual da operação.
+ */
+.app-layout-pdv .pdv-page {
+  height: calc(100dvh - 70px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-layout-pdv .pdv-fluxo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.app-layout-pdv .pdv-scanner-faixa {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+  display: grid;
+  grid-template-columns: minmax(230px, .72fr) minmax(410px, 1.55fr) minmax(210px, .68fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 102px;
+  padding: 12px 14px;
+  background:
+    linear-gradient(rgb(26 24 21 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(26 24 21 / 4%) 1px, transparent 1px),
+    var(--zapas-paper);
+  background-size: 20px 20px;
+}
+
+.app-layout-pdv .pdv-scanner-identidade {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.app-layout-pdv .pdv-scanner-identidade .pdv-leitor-icone {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--zapas-red);
+  color: var(--zapas-paper);
+  border: 3px solid var(--zapas-charcoal);
+  box-shadow: 4px 4px 0 var(--zapas-charcoal);
+  transform: rotate(-2deg);
+}
+
+.app-layout-pdv .pdv-scanner-identidade small {
+  display: block;
+  font: 900 11px/1.25 "Segoe UI", Arial, sans-serif;
+  letter-spacing: .55px;
+}
+
+.app-layout-pdv .pdv-scanner-identidade h2 {
+  margin-top: 3px;
+  font-size: 19px;
+  font-weight: 950;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.app-layout-pdv .pdv-scanner-identidade p {
+  margin-top: 5px;
+  color: #625b50;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.app-layout-pdv .pdv-scanner-captura {
+  min-width: 0;
+}
+
+.app-layout-pdv .pdv-scanner-captura .pdv-leitor-form {
+  width: 100%;
+  margin: 0;
+  padding: 7px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.app-layout-pdv .pdv-scanner-captura .pdv-leitor-form input,
+.app-layout-pdv .pdv-scanner-captura .pdv-leitor-form button {
+  min-height: 42px;
+}
+
+.app-layout-pdv .pdv-scanner-captura .pdv-leitor-form button {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.app-layout-pdv .pdv-scanner-captura .pdv-leitor-form input {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 16px;
+  letter-spacing: .35px;
+}
+
+.app-layout-pdv .pdv-scanner-captura .pdv-leitor-exemplos {
+  display: block;
+  margin: 6px 0 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+  text-align: center;
+}
+
+.app-layout-pdv .pdv-ultimo-produto-compacto,
+.app-layout-pdv .pdv-scanner-estado {
+  width: 100%;
+  min-width: 0;
+  min-height: 66px;
+  margin: 0;
+  padding: 8px 10px;
+  background: #dfe2c8;
+  color: var(--zapas-charcoal);
+  border: 3px solid var(--zapas-charcoal);
+  box-shadow: 4px 4px 0 var(--zapas-charcoal);
+}
+
+.app-layout-pdv .pdv-ultimo-produto-compacto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 9px;
+  text-align: left;
+}
+
+.app-layout-pdv .pdv-ultimo-produto-compacto > span {
+  grid-column: 1 / -1;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgb(26 24 21 / 55%);
+  font: 900 11px "Segoe UI", Arial, sans-serif;
+  letter-spacing: .45px;
+}
+
+.app-layout-pdv .pdv-ultimo-produto-compacto > strong,
+.app-layout-pdv .pdv-ultimo-produto-compacto > code {
+  grid-column: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-layout-pdv .pdv-ultimo-produto-compacto > strong {
+  font-size: 14px;
+}
+
+.app-layout-pdv .pdv-ultimo-produto-compacto > code {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+}
+
+.app-layout-pdv .pdv-ultimo-produto-compacto > b {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  color: var(--zapas-red-dark);
+  font: 950 16px "Segoe UI", Arial, sans-serif;
+}
+
+.app-layout-pdv .pdv-scanner-estado {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.app-layout-pdv .pdv-scanner-estado.bloqueado {
+  background: #edd0c9;
+}
+
+.app-layout-pdv .pdv-scanner-estado span {
+  font: 900 11px "Segoe UI", Arial, sans-serif;
+  letter-spacing: .55px;
+}
+
+.app-layout-pdv .pdv-scanner-estado strong {
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.app-layout-pdv .pdv-operacao {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(350px, .95fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.app-layout-pdv .pdv-operacao > .pdv-janela {
+  min-height: 0;
+  height: 100%;
+}
+
+.app-layout-pdv .pdv-carrinho,
+.app-layout-pdv .pdv-checkout {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-layout-pdv .pdv-carrinho > .pdv-titulo,
+.app-layout-pdv .pdv-checkout > .pdv-titulo {
+  flex: 0 0 auto;
+}
+
+.app-layout-pdv .pdv-carrinho > .pdv-titulo > strong,
+.app-layout-pdv .pdv-checkout > .pdv-titulo > strong {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  letter-spacing: .2px;
+}
+
+.app-layout-pdv .pdv-carrinho > .pdv-titulo > span,
+.app-layout-pdv .pdv-checkout > .pdv-titulo > span {
+  padding: 2px 5px;
+  background: var(--zapas-paper);
+  color: var(--zapas-charcoal);
+  border: 2px solid var(--zapas-charcoal);
+  font: 900 11px "Segoe UI", Arial, sans-serif;
+  letter-spacing: .45px;
+}
+
+.app-layout-pdv .pdv-carrinho .pdv-itens {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0 9px 9px;
+  overscroll-behavior: contain;
+}
+
+.app-layout-pdv .pdv-carrinho-colunas {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(78px, auto) auto minmax(86px, auto) auto;
+  gap: 8px;
+  margin: 9px 9px 0;
+  padding: 6px 9px;
+  background: #d8c7a9;
+  border: 2px solid var(--zapas-charcoal);
+  border-bottom: 0;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: .35px;
+  text-transform: uppercase;
+}
+
+.app-layout-pdv .pdv-carrinho-colunas span:not(:first-child) {
+  text-align: center;
+}
+
+.app-layout-pdv .pdv-carrinho .pdv-itens article {
+  min-height: 52px;
+  grid-template-columns: minmax(180px, 1fr) minmax(78px, auto) auto minmax(86px, auto) auto;
+  padding: 7px 9px;
+}
+
+.app-layout-pdv .pdv-carrinho .pdv-itens article > div:first-child strong {
+  font-size: 15px;
+}
+
+.app-layout-pdv .pdv-carrinho .pdv-itens article > div:first-child small {
+  font-size: 11px;
+}
+
+.app-layout-pdv .pdv-carrinho .pdv-itens article > b {
+  font-size: 14px;
+}
+
+.app-layout-pdv .pdv-item-unitario {
+  min-width: 78px;
+  font-size: 13px;
+  font-weight: 850;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.app-layout-pdv .pdv-carrinho-vazio {
+  min-height: 100%;
+  height: 100%;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 9px 9px 7px;
+  overflow: hidden;
+  border-bottom: 0;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-cabecalho {
+  flex: 0 0 auto;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-cabecalho h2 {
+  font-size: 14px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-cabecalho > span {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-instrucao {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-opcoes {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-opcoes button {
+  min-height: 48px;
+  padding: 5px 2px;
+  font-size: 13px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-opcoes button small {
+  font-size: 10px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamentos-lista {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin-top: 8px;
+  overscroll-behavior: contain;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-rateio-status {
+  flex: 0 0 auto;
+  margin-top: 8px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-rateio-status > div span {
+  font-size: 11px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-rateio-status > div strong {
+  font-size: 14px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-rateio-status > b {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-linha,
+.app-layout-pdv .pdv-checkout .pdv-pagamento-campos input,
+.app-layout-pdv .pdv-checkout .pdv-recebido-fixo > strong {
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-pagamento-linha > header > strong {
+  font-size: 13px;
+}
+
+.app-layout-pdv .pdv-checkout-vazio {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: var(--zapas-cream);
+  color: #625b50;
+  border: 3px dashed var(--zapas-charcoal);
+  text-align: center;
+}
+
+.app-layout-pdv .pdv-checkout-vazio strong {
+  margin-top: 8px;
+  color: var(--zapas-charcoal);
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.app-layout-pdv .pdv-checkout-vazio span {
+  max-width: 260px;
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-resumo-final {
+  flex: 0 0 auto;
+  margin-top: auto;
+  background: #d8c7a9;
+  border-top: 4px solid var(--zapas-charcoal);
+}
+
+.app-layout-pdv .pdv-checkout .pdv-totais {
+  padding: 9px 10px;
+  font-size: 14px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-totais .pdv-total {
+  font-size: 22px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-acoes {
+  grid-template-columns: .78fr 1.22fr;
+  padding: 0 10px 10px;
+}
+
+.app-layout-pdv .pdv-checkout .pdv-acoes .pdv-button {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+}
+
+@media (min-width: 861px) and (max-height: 820px) {
+  .app-layout-pdv .pdv-page {
+    height: calc(100dvh - 58px);
+  }
+
+  .app-layout-pdv .pdv-fluxo {
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .app-layout-pdv .pdv-scanner-faixa {
+    min-height: 86px;
+    padding: 8px 10px;
+  }
+
+  .app-layout-pdv .pdv-scanner-identidade .pdv-leitor-icone {
+    width: 46px;
+    height: 46px;
+    flex-basis: 46px;
+  }
+
+  .app-layout-pdv .pdv-scanner-identidade .pdv-leitor-icone svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .app-layout-pdv .pdv-scanner-captura .pdv-leitor-form input,
+  .app-layout-pdv .pdv-scanner-captura .pdv-leitor-form button {
+    min-height: 38px;
+  }
+
+  .app-layout-pdv .pdv-scanner-captura .pdv-leitor-exemplos {
+    font-size: 10px;
+  }
+
+  .app-layout-pdv .pdv-ultimo-produto-compacto,
+  .app-layout-pdv .pdv-scanner-estado {
+    min-height: 54px;
+    padding-block: 6px;
+  }
+
+  .app-layout-pdv .pdv-carrinho .pdv-itens {
+    min-height: 0;
+    margin: 0 7px 7px;
+  }
+
+  .app-layout-pdv .pdv-carrinho-colunas {
+    margin: 7px 7px 0;
+  }
+
+  .app-layout-pdv .pdv-carrinho .pdv-itens article {
+    min-height: 48px;
+    padding-block: 5px;
+  }
+
+  .app-layout-pdv .pdv-checkout .pdv-pagamentos-lista {
+    flex: 0 1 auto;
+    max-height: min(128px, 18dvh);
+  }
+
+  .app-layout-pdv .pdv-checkout .pdv-totais {
+    padding-block: 7px;
+  }
+
+  .app-layout-pdv .pdv-checkout .pdv-acoes {
+    padding-bottom: 8px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .app-layout-pdv .pdv-scanner-faixa {
+    grid-template-columns: minmax(185px, .68fr) minmax(330px, 1.42fr) minmax(175px, .62fr);
+    gap: 10px;
+  }
+
+  .app-layout-pdv .pdv-operacao {
+    grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (max-width: 860px) {
+  body:has(.app-layout-pdv) {
+    overflow: auto;
+  }
+
+  .app-layout-pdv,
+  .app-layout-pdv .tela-principal,
+  .app-layout-pdv .pdv-page {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .app-layout-pdv .pdv-scanner-faixa {
+    grid-template-columns: 1fr;
+  }
+
+  .app-layout-pdv .pdv-scanner-estado,
+  .app-layout-pdv .pdv-ultimo-produto-compacto {
+    grid-column: auto;
+  }
+
+  .app-layout-pdv .pdv-operacao {
+    grid-template-columns: 1fr;
+  }
+
+  .app-layout-pdv .pdv-carrinho {
+    min-height: 520px;
+  }
+
+  .app-layout-pdv .pdv-checkout {
+    min-height: 560px;
+  }
+}
+
+@media (max-width: 680px) {
+  .app-layout-pdv .pdv-fluxo {
+    margin-top: 10px;
+  }
+
+  .app-layout-pdv .pdv-scanner-faixa {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .app-layout-pdv .pdv-scanner-captura .pdv-leitor-form {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .app-layout-pdv .pdv-scanner-captura .pdv-leitor-form button {
+    grid-column: 1 / -1;
+    margin: 7px 0 0;
+  }
+
+  .app-layout-pdv .pdv-carrinho {
+    min-height: 470px;
+  }
+
+  .app-layout-pdv .pdv-checkout {
+    min-height: 620px;
+  }
+
+  .app-layout-pdv .pdv-carrinho .pdv-itens article {
+    grid-template-columns: minmax(120px, 1fr) auto auto;
+  }
+
+  .app-layout-pdv .pdv-carrinho-colunas {
+    display: none;
+  }
+
+  .app-layout-pdv .pdv-coluna-unitario,
+  .app-layout-pdv .pdv-item-unitario {
+    display: none;
+  }
+
+  .app-layout-pdv .pdv-carrinho .pdv-itens article > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .app-layout-pdv .pdv-carrinho .pdv-itens article > .pdv-contador {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .app-layout-pdv .pdv-carrinho .pdv-itens article > b {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .app-layout-pdv .pdv-carrinho .pdv-itens article > .pdv-remover {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
 }

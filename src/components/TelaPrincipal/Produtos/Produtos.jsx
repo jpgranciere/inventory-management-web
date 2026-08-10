@@ -2,6 +2,7 @@ import "./Produtos.css";
 import {
     AlertTriangle,
     Copy,
+    Eye,
     PackageCheck,
     PackageMinus,
     PackageOpen,
@@ -311,6 +312,9 @@ function Produtos() {
                                         </td>
                                         <td>
                                             <div className="produto-acoes">
+                                                <button type="button" onClick={() => navigate(`/produtos/${produto.id}`)} title="Ver detalhes do produto" aria-label={`Ver detalhes de ${produto.name}`}>
+                                                    <Eye size={16}/>
+                                                </button>
                                                 <button type="button" onClick={() => abrirEdicao(produto)} title="Editar produto" aria-label={`Editar ${produto.name}`}>
                                                     <Pencil size={16}/>
                                                 </button>

@@ -304,16 +304,19 @@ function PDV() {
                 </div>
             </header>
 
-            {!caixaAberto && <div className="pdv-caixa-bloqueado">⚠ O caixa está fechado. A seleção de produtos e a finalização de vendas estão bloqueadas.</div>}
             {erro && <p className="pdv-erro pdv-erro-global">⚠ {erro}</p>}
 
-            <div className="pdv-layout">
-                <section className="pdv-janela pdv-produtos">
-                    <div className="pdv-titulo"><strong>1. Leitor de código de barras</strong><span>_ □ ×</span></div>
-                    <div className="pdv-leitor-area">
-                        <span className="pdv-leitor-icone"><ScanBarcode size={72}/></span>
-                        <h2>Bipe o código de barras do produto</h2>
-                        <p>O leitor aceita SKU ou GTIN. Para testar, digite um dos códigos e pressione Enter.</p>
+            <div className="pdv-fluxo">
+                <section className="pdv-janela pdv-scanner-faixa">
+                    <div className="pdv-scanner-identidade">
+                        <span className="pdv-leitor-icone"><ScanBarcode size={34}/></span>
+                        <div>
+                            <small>1. LEITOR DE CÓDIGO DE BARRAS</small>
+                            <h2>Bipe ou digite o produto</h2>
+                            <p>SKU ou GTIN · pressione Enter para adicionar</p>
+                        </div>
+                    </div>
+                    <div className="pdv-scanner-captura">
                         <form className="pdv-leitor-form" onSubmit={biparProduto}>
                             <ScanBarcode size={25}/>
                             <input
@@ -329,48 +332,65 @@ function PDV() {
                             <button type="submit" disabled={!caixaAberto || !codigoBarras.trim()}><CornerDownLeft size={18}/> Adicionar</button>
                         </form>
                         <small className="pdv-leitor-exemplos">Exemplos: ELE-001, ELE-002 ou GTIN 7891000000035</small>
-                        {ultimoProduto && (
-                            <div className="pdv-ultimo-produto">
-                                <span>✓ Produto adicionado</span>
-                                <strong>{ultimoProduto.name}</strong>
-                                <code>{ultimoProduto.sku}</code>
-                                <b>{moeda(ultimoProduto.price)}</b>
-                            </div>
-                        )}
                     </div>
+                    {ultimoProduto ? (
+                        <div className="pdv-ultimo-produto pdv-ultimo-produto-compacto">
+                            <span>✓ ÚLTIMO ITEM ADICIONADO</span>
+                            <strong>{ultimoProduto.name}</strong>
+                            <code>{ultimoProduto.sku}</code>
+                            <b>{moeda(ultimoProduto.price)}</b>
+                        </div>
+                    ) : (
+                        <div className={`pdv-scanner-estado ${caixaAberto ? "pronto" : "bloqueado"}`}>
+                            <span>{caixaAberto ? "LEITOR ATIVO" : "OPERAÇÃO BLOQUEADA"}</span>
+                            <strong>{caixaAberto ? "Aguardando produto" : "Abra o caixa para iniciar"}</strong>
+                        </div>
+                    )}
                 </section>
 
-                <section className="pdv-janela pdv-carrinho">
-                    <div className="pdv-titulo">
-                        <strong>2. Carrinho ({quantidadeItens} {quantidadeItens === 1 ? "item" : "itens"})</strong>
-                        <span>_ □ ×</span>
-                    </div>
-                    <div className="pdv-itens">
-                        {carrinho.map((item) => (
-                            <article key={item.id}>
-                                <div><strong>{item.name}</strong><small>{item.sku} · {moeda(item.price)} cada</small></div>
-                                <div className="pdv-contador">
-                                    <button type="button" onClick={() => alterarQuantidade(item.id, -1)} aria-label={`Diminuir ${item.name}`} title="Diminuir quantidade">
-                                        <span className="pdv-icone-controle" aria-hidden="true">−</span>
+                <div className="pdv-operacao">
+                    <section className="pdv-janela pdv-carrinho">
+                        <div className="pdv-titulo">
+                            <strong>2. Carrinho ({carrinho.length} {carrinho.length === 1 ? "produto" : "produtos"} · {quantidadeItens} {quantidadeItens === 1 ? "item" : "itens"})</strong>
+                            <span>CONFERÊNCIA DA VENDA</span>
+                        </div>
+                        <div className="pdv-carrinho-colunas" aria-hidden="true">
+                            <span>Produto</span>
+                            <span className="pdv-coluna-unitario">Unitário</span>
+                            <span>Qtd.</span>
+                            <span>Subtotal</span>
+                            <span>Ação</span>
+                        </div>
+                        <div className="pdv-itens">
+                            {carrinho.map((item) => (
+                                <article key={item.id}>
+                                    <div><strong>{item.name}</strong><small>{item.sku}</small></div>
+                                    <span className="pdv-item-unitario">{moeda(item.price)}</span>
+                                    <div className="pdv-contador">
+                                        <button type="button" onClick={() => alterarQuantidade(item.id, -1)} aria-label={`Diminuir ${item.name}`} title="Diminuir quantidade">
+                                            <span className="pdv-icone-controle" aria-hidden="true">−</span>
+                                        </button>
+                                        <span>{item.quantity}</span>
+                                        <button type="button" onClick={() => alterarQuantidade(item.id, 1)} disabled={item.quantity >= item.stock} aria-label={`Aumentar ${item.name}`} title="Aumentar quantidade">
+                                            <span className="pdv-icone-controle" aria-hidden="true">+</span>
+                                        </button>
+                                    </div>
+                                    <b>{moeda(item.price * item.quantity)}</b>
+                                    <button className="pdv-remover" type="button" onClick={() => removerProduto(item.id)} aria-label={`Remover ${item.name}`} title="Remover produto">
+                                        <span className="pdv-icone-controle" aria-hidden="true">×</span>
                                     </button>
-                                    <span>{item.quantity}</span>
-                                    <button type="button" onClick={() => alterarQuantidade(item.id, 1)} disabled={item.quantity >= item.stock} aria-label={`Aumentar ${item.name}`} title="Aumentar quantidade">
-                                        <span className="pdv-icone-controle" aria-hidden="true">+</span>
-                                    </button>
-                                </div>
-                                <b>{moeda(item.price * item.quantity)}</b>
-                                <button className="pdv-remover" type="button" onClick={() => removerProduto(item.id)} aria-label={`Remover ${item.name}`} title="Remover produto">
-                                    <span className="pdv-icone-controle" aria-hidden="true">×</span>
-                                </button>
-                            </article>
-                        ))}
-                        {!carrinho.length && <div className="pdv-carrinho-vazio"><ShoppingCart size={42}/><strong>Carrinho vazio</strong><span>Bipe um produto para começar.</span></div>}
-                    </div>
+                                </article>
+                            ))}
+                            {!carrinho.length && <div className="pdv-carrinho-vazio"><ShoppingCart size={52}/><strong>Carrinho vazio</strong><span>Bipe um produto na barra acima para começar.</span></div>}
+                        </div>
+                    </section>
 
-                    <div className="pdv-pagamento">
-                        <div className="pdv-pagamento-cabecalho"><h2>3. Pagamentos</h2><span>DIVISÃO AUTORIZADA</span></div>
-                        <p className="pdv-pagamento-instrucao">Selecione uma ou mais formas. Cada método pode ser usado uma única vez.</p>
-                        <div className="pdv-pagamento-opcoes">
+                    <section className="pdv-janela pdv-checkout">
+                        <div className="pdv-titulo"><strong>3. Pagamento</strong><span>FECHAMENTO</span></div>
+                        <div className="pdv-pagamento">
+                            <div className="pdv-pagamento-cabecalho"><h2>Formas aceitas</h2><span>DIVISÃO AUTORIZADA</span></div>
+                            <p className="pdv-pagamento-instrucao">Selecione uma ou mais formas. Cada método pode ser usado uma única vez.</p>
+                            <div className="pdv-pagamento-opcoes">
                             {formasPagamento.map(({ value, label, icon: Icon }) => {
                                 const selecionado = pagamentosVenda.some((pagamento) => pagamento.paymentMethod === value);
                                 return (
@@ -386,10 +406,10 @@ function PDV() {
                                     </button>
                                 );
                             })}
-                        </div>
+                            </div>
 
-                        {pagamentosVenda.length > 0 && (
-                            <div className="pdv-pagamentos-lista">
+                            {pagamentosVenda.length > 0 && (
+                                <div className="pdv-pagamentos-lista">
                                 {pagamentosVenda.map((pagamento, indice) => {
                                     const forma = formasPagamento.find((item) => item.value === pagamento.paymentMethod);
                                     const Icon = forma.icon;
@@ -425,31 +445,32 @@ function PDV() {
                                         </article>
                                     );
                                 })}
-                            </div>
-                        )}
+                                </div>
+                            )}
 
-                        <div className={`pdv-rateio-status ${diferencaCentavos === 0 && pagamentosVenda.length ? "fechado" : diferencaCentavos < 0 ? "excedente" : "pendente"}`}>
-                            <div><span>Distribuído</span><strong>{moeda(distribuidoCentavos / 100)}</strong></div>
-                            <div>
-                                <span>{diferencaCentavos < 0 ? "Excedente" : "A distribuir"}</span>
-                                <strong>{moeda(Math.abs(diferencaCentavos) / 100)}</strong>
+                            <div className={`pdv-rateio-status ${diferencaCentavos === 0 && pagamentosVenda.length ? "fechado" : diferencaCentavos < 0 ? "excedente" : "pendente"}`}>
+                                <div><span>Distribuído</span><strong>{moeda(distribuidoCentavos / 100)}</strong></div>
+                                <div>
+                                    <span>{diferencaCentavos < 0 ? "Excedente" : "A distribuir"}</span>
+                                    <strong>{moeda(Math.abs(diferencaCentavos) / 100)}</strong>
+                                </div>
+                                <b>{diferencaCentavos === 0 && pagamentosVenda.length ? "RATEIO FECHADO" : "RATEIO PENDENTE"}</b>
                             </div>
-                            <b>{diferencaCentavos === 0 && pagamentosVenda.length ? "RATEIO FECHADO" : "RATEIO PENDENTE"}</b>
                         </div>
-                    </div>
 
-                    <div className="pdv-resumo-final">
-                        <div className="pdv-totais">
-                            <div><span>Subtotal</span><strong>{moeda(total)}</strong></div>
-                            {trocoCentavos > 0 && <div><span>Troco total</span><strong className="pdv-troco">{moeda(trocoCentavos / 100)}</strong></div>}
-                            <div className="pdv-total"><span>TOTAL</span><strong>{moeda(total)}</strong></div>
+                        <div className="pdv-resumo-final">
+                            <div className="pdv-totais">
+                                <div><span>Subtotal</span><strong>{moeda(total)}</strong></div>
+                                {trocoCentavos > 0 && <div><span>Troco total</span><strong className="pdv-troco">{moeda(trocoCentavos / 100)}</strong></div>}
+                                <div className="pdv-total"><span>TOTAL</span><strong>{moeda(total)}</strong></div>
+                            </div>
+                            <div className="pdv-acoes">
+                                <button className="pdv-button cancelar" type="button" onClick={cancelarVenda} disabled={!carrinho.length}><X size={17}/> Cancelar</button>
+                                <button className="pdv-button finalizar" type="button" onClick={finalizarVenda} disabled={!caixaAberto || !carrinho.length}><CheckCircle2 size={19}/> {caixaAberto ? "Finalizar venda" : "Caixa fechado"}</button>
+                            </div>
                         </div>
-                        <div className="pdv-acoes">
-                            <button className="pdv-button cancelar" type="button" onClick={cancelarVenda} disabled={!carrinho.length}><X size={17}/> Cancelar</button>
-                            <button className="pdv-button finalizar" type="button" onClick={finalizarVenda} disabled={!caixaAberto || !carrinho.length}><CheckCircle2 size={19}/> {caixaAberto ? "Finalizar venda" : "Caixa fechado"}</button>
-                        </div>
-                    </div>
-                </section>
+                    </section>
+                </div>
             </div>
 
             {sucesso && (
