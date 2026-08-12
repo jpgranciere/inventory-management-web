@@ -1,18 +1,47 @@
 import "./BarraSuperior.css"
-import { AlertTriangle, ArrowLeft, Bell, ChevronLeft, ChevronRight, LogOut, Menu, Monitor, Package, X } from "lucide-react";
+import { AlertOctagon, AlertTriangle, ArrowLeft, ArrowRight, Bell, ChevronLeft, ChevronRight, LogOut, Menu, Package, PackageX, TrendingDown, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { getProducts } from "../../../data/inventoryStore";
+
+const configuracaoAlertas = {
+    SEM_ESTOQUE: { rotulo: "Sem estoque", classe: "sem-estoque", prioridade: 0, Icone: PackageX, codigo: "00" },
+    CRITICO: { rotulo: "Crítico", classe: "critico", prioridade: 1, Icone: AlertOctagon, codigo: "!" },
+    BAIXO: { rotulo: "Baixo", classe: "baixo", prioridade: 2, Icone: TrendingDown, codigo: "↓" }
+};
+
+function classificarAlerta(produto) {
+    if (produto.stockQuantity <= 0) return "SEM_ESTOQUE";
+    if (produto.stockQuantity <= Math.ceil(produto.minStockQuantity / 2)) return "CRITICO";
+    return "BAIXO";
+}
 
 function buscarProdutosComEstoqueBaixo() {
     return getProducts()
-        .filter((produto) => produto.stockQuantity < produto.minStockQuantity)
-        .sort((produtoA, produtoB) =>
-            (produtoB.minStockQuantity - produtoB.stockQuantity) -
-            (produtoA.minStockQuantity - produtoA.stockQuantity)
-        );
+        .filter((produto) => produto.status === "ACTIVE" && produto.stockQuantity < produto.minStockQuantity)
+        .sort((produtoA, produtoB) => {
+            const prioridade = configuracaoAlertas[classificarAlerta(produtoA)].prioridade - configuracaoAlertas[classificarAlerta(produtoB)].prioridade;
+            if (prioridade !== 0) return prioridade;
+            return (produtoB.minStockQuantity - produtoB.stockQuantity) - (produtoA.minStockQuantity - produtoA.stockQuantity);
+        });
+}
+
+function obterContextoDaRota(pathname) {
+    if (pathname === "/" || pathname === "/inicio") return "Início";
+    if (pathname === "/visao-geral" || pathname === "/dashboard") return "Visão geral";
+    if (pathname === "/produtos/novo") return "Novo produto";
+    if (/^\/produtos\/[^/]+$/.test(pathname)) return "Detalhes do produto";
+    if (pathname === "/produtos") return "Catálogo de produtos";
+    if (pathname === "/movimentacoes") return "Movimentações";
+    if (pathname === "/pdv") return "Ponto de venda";
+    if (pathname === "/vendas") return "Histórico de vendas";
+    if (pathname === "/caixa") return "Controle de caixa";
+    if (pathname === "/relatorios") return "Relatórios";
+    return "Central operacional";
 }
 
 function BarraSuperior({ menuMinimizado, menuMobileAberto, aoAlternarMenu, aoAlternarMenuMobile, modoPDV = false, aoVoltar, aoSair }){
+    const location = useLocation();
     const notificacoesRef = useRef(null);
     const [notificacoesAbertas, setNotificacoesAbertas] = useState(false);
     const [produtosComEstoqueBaixo, setProdutosComEstoqueBaixo] = useState(buscarProdutosComEstoqueBaixo);
@@ -37,9 +66,22 @@ function BarraSuperior({ menuMinimizado, menuMobileAberto, aoAlternarMenu, aoAlt
             }
         }
 
+        function fecharComEscape(evento) {
+            if (evento.key === "Escape") setNotificacoesAbertas(false);
+        }
+
         document.addEventListener("pointerdown", fecharAoClicarFora);
-        return () => document.removeEventListener("pointerdown", fecharAoClicarFora);
+        document.addEventListener("keydown", fecharComEscape);
+        return () => {
+            document.removeEventListener("pointerdown", fecharAoClicarFora);
+            document.removeEventListener("keydown", fecharComEscape);
+        };
     }, []);
+
+    const gruposDeAlertas = Object.keys(configuracaoAlertas)
+        .map((tipo) => ({ tipo, produtos: produtosComEstoqueBaixo.filter((produto) => classificarAlerta(produto) === tipo) }))
+        .filter((grupo) => grupo.produtos.length > 0);
+    const contextoAtual = obterContextoDaRota(location.pathname);
 
     return(
         <div className={`barra-superior ${modoPDV ? "barra-superior-pdv" : ""}`}>
@@ -75,15 +117,12 @@ function BarraSuperior({ menuMinimizado, menuMobileAberto, aoAlternarMenu, aoAlt
             )}
 
             <div className="barra-superior-titulo">
-                <Monitor size={18}/>
-                {modoPDV ? (
-                    <strong>Ponto de Venda</strong>
-                ) : (
-                    <strong className="marca-zapas" aria-label="ZAPAS">
-                        <span className="marca-zapas-frente">ZAPAS</span>
-                        <span className="marca-zapas-verso" aria-hidden="true">ЗАПАС</span>
-                    </strong>
-                )}
+                <strong className="marca-zapas" aria-label="ZAPAS">
+                    <span className="marca-zapas-frente">ZAPAS</span>
+                    <span className="marca-zapas-verso" aria-hidden="true">ЗАПАС</span>
+                </strong>
+                <span className="barra-superior-separador" aria-hidden="true">/</span>
+                <span className="barra-superior-contexto" title={contextoAtual}>{contextoAtual}</span>
             </div>
 
             {!modoPDV && (
@@ -115,24 +154,34 @@ function BarraSuperior({ menuMinimizado, menuMobileAberto, aoAlternarMenu, aoAlt
                             <header>
                                 <div>
                                     <AlertTriangle size={19} aria-hidden="true"/>
-                                    <strong id="notificacoes-titulo">Estoque baixo</strong>
+                                    <span><small>CENTRAL OPERACIONAL</small><strong id="notificacoes-titulo">Alertas de estoque</strong></span>
                                 </div>
-                                <span>{produtosComEstoqueBaixo.length} produto(s)</span>
+                                <b>{produtosComEstoqueBaixo.length}</b>
                             </header>
 
                             <div className="notificacoes-lista">
-                                {produtosComEstoqueBaixo.map((produto) => (
-                                    <article key={produto.id} className={produto.status === "INACTIVE" ? "inativo" : ""}>
-                                        <span className="notificacao-produto-icone" aria-hidden="true"><Package size={18}/></span>
-                                        <div>
-                                            <strong title={produto.name}>{produto.name}</strong>
-                                            <small>{produto.sku}{produto.status === "INACTIVE" ? " · INATIVO" : ""}</small>
-                                            <p>Atual: <b>{produto.stockQuantity}</b> · Mínimo: <b>{produto.minStockQuantity}</b></p>
-                                        </div>
-                                        <span className="notificacao-falta">
-                                            Faltam {Math.max(0, produto.minStockQuantity - produto.stockQuantity)}
-                                        </span>
-                                    </article>
+                                {gruposDeAlertas.map((grupo) => (
+                                    <section className={`notificacoes-grupo ${configuracaoAlertas[grupo.tipo].classe}`} key={grupo.tipo} aria-label={configuracaoAlertas[grupo.tipo].rotulo}>
+                                        <header><strong>{configuracaoAlertas[grupo.tipo].rotulo}</strong><span>{grupo.produtos.length}</span></header>
+                                        {grupo.produtos.map((produto) => {
+                                            const percentual = Math.max(0, Math.min(100, Math.round((produto.stockQuantity / produto.minStockQuantity) * 100)));
+                                            const IconeAlerta = configuracaoAlertas[grupo.tipo].Icone;
+                                            return (
+                                                <Link className="notificacao-linha" key={produto.id} to={`/produtos/${produto.id}`} onClick={() => setNotificacoesAbertas(false)}>
+                                                    <span className="notificacao-produto-icone" aria-hidden="true">
+                                                        <IconeAlerta size={19}/>
+                                                        <b>{configuracaoAlertas[grupo.tipo].codigo}</b>
+                                                    </span>
+                                                    <span className="notificacao-produto-dados">
+                                                        <span><strong title={produto.name}>{produto.name}</strong><b>Faltam {Math.max(0, produto.minStockQuantity - produto.stockQuantity)}</b></span>
+                                                        <small>{produto.sku} · {produto.stockQuantity} / mín. {produto.minStockQuantity}</small>
+                                                        <span className="notificacao-progresso" aria-hidden="true"><i style={{ width: `${percentual}%` }}/></span>
+                                                    </span>
+                                                    <ChevronRight size={17} aria-hidden="true"/>
+                                                </Link>
+                                            );
+                                        })}
+                                    </section>
                                 ))}
 
                                 {!produtosComEstoqueBaixo.length && (
@@ -143,6 +192,10 @@ function BarraSuperior({ menuMinimizado, menuMobileAberto, aoAlternarMenu, aoAlt
                                     </div>
                                 )}
                             </div>
+
+                            {produtosComEstoqueBaixo.length > 0 && (
+                                <footer><Link to="/produtos?estoque=ALERTA" onClick={() => setNotificacoesAbertas(false)}>Ver produtos em atenção <ArrowRight size={17}/></Link></footer>
+                            )}
                         </section>
                     </div>
 
@@ -151,7 +204,6 @@ function BarraSuperior({ menuMinimizado, menuMobileAberto, aoAlternarMenu, aoAlt
                     </button>
                 </>
             )}
-            
         </div>
     )
 }

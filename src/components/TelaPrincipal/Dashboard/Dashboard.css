@@ -103,6 +103,8 @@
     min-width: 0;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
     gap: 2px 8px;
     padding: 8px 10px;
     background: #fffaf0;
@@ -112,8 +114,8 @@
     text-decoration: none;
 }
 .dashboard-acoes-rapidas > a > svg { grid-row: 1 / span 2; align-self: center; color: #a92f26; }
-.dashboard-acoes-rapidas > a strong { overflow: hidden; font: 900 11px "Segoe UI", Arial, sans-serif; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.dashboard-acoes-rapidas > a small { color: #625b50; font: 700 10px "Segoe UI", Arial, sans-serif; }
+.dashboard-acoes-rapidas > a strong { align-self: end; overflow: hidden; font: 900 11px/1.2 "Segoe UI", Arial, sans-serif; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.dashboard-acoes-rapidas > a small { align-self: start; color: #625b50; font: 700 10px/1.2 "Segoe UI", Arial, sans-serif; }
 .dashboard-acoes-rapidas > a:hover { background: #dfbf38; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #1a1815; }
 .dashboard-acoes-rapidas > a:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1a1815; }
 

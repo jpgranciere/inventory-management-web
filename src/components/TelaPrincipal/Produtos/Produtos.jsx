@@ -19,7 +19,7 @@ import {
     X
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getProducts, toggleProductStatus } from "../../../data/inventoryStore";
 import EditarProdutoModal from "./EditarProdutoModal";
 
@@ -61,6 +61,7 @@ function classificarEstoque(produto) {
 
 function Produtos() {
     const navigate = useNavigate();
+    const [parametros] = useSearchParams();
     const [produtos, setProdutos] = useState(getProducts);
     const [busca, setBusca] = useState("");
     const [categoria, setCategoria] = useState("TODAS");
@@ -86,6 +87,13 @@ function Produtos() {
         };
     }, []);
 
+    useEffect(() => {
+        const filtroSolicitado = parametros.get("estoque");
+        if (!["ALERTA", "ATENCAO", "SEM_ESTOQUE", "CRITICO", "BAIXO", "NORMAL"].includes(filtroSolicitado)) return;
+        setEstoque(filtroSolicitado);
+        setPagina(1);
+    }, [parametros]);
+
     const produtosFiltrados = useMemo(() => {
         const termo = busca.trim().toLocaleLowerCase("pt-BR");
 
@@ -98,6 +106,7 @@ function Produtos() {
             const correspondeStatus = status === "TODOS" || produto.status === status;
             const correspondeEstoque = estoque === "TODOS"
                 || situacao === estoque
+                || (estoque === "ALERTA" && ["SEM_ESTOQUE", "CRITICO", "BAIXO"].includes(situacao))
                 || (estoque === "ATENCAO" && ["CRITICO", "BAIXO"].includes(situacao));
 
             return correspondeBusca && correspondeCategoria && correspondeStatus && correspondeEstoque;
@@ -293,6 +302,7 @@ function Produtos() {
                         <span>Estoque</span>
                         <select value={estoque} onChange={(evento) => atualizarFiltro(setEstoque, evento.target.value)}>
                             <option value="TODOS">Todas as situações</option>
+                            <option value="ALERTA">Todos os alertas</option>
                             <option value="ATENCAO">Crítico ou baixo</option>
                             <option value="SEM_ESTOQUE">Sem estoque</option>
                             <option value="CRITICO">Crítico</option>

@@ -1595,7 +1595,7 @@ textarea:focus-visible {
 .pdv-page,
 .vendas-page,
 .caixa-page {
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - 62px);
   padding: 28px;
   background: transparent;
 }
@@ -2860,19 +2860,39 @@ textarea:focus {
 }
 
 .app-layout .barra-superior {
+  height: 62px;
+  gap: 8px;
+  padding: 8px 14px 9px;
   background:
     linear-gradient(rgb(26 24 21 / 5%) 1px, transparent 1px),
     linear-gradient(90deg, rgb(26 24 21 / 5%) 1px, transparent 1px),
     var(--zapas-paper);
   background-size: 18px 18px;
   border-bottom: 4px solid var(--zapas-charcoal);
+  box-shadow: none;
 }
 
 .barra-superior-titulo {
-  color: var(--zapas-charcoal);
+  position: relative;
+  min-width: 0;
+  height: 38px;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  padding: 4px 12px;
+  overflow: hidden;
+  background:
+    linear-gradient(118deg, transparent 0 70%, rgb(245 237 221 / 15%) 70% 74%, transparent 74%),
+    var(--zapas-red);
+  color: var(--zapas-paper);
+  border: 3px solid var(--zapas-charcoal);
+  box-shadow: 3px 3px 0 var(--zapas-charcoal);
   font-family: Impact, "Arial Narrow", sans-serif;
   letter-spacing: 1.1px;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .barra-superior-titulo svg {
@@ -2886,14 +2906,14 @@ textarea:focus {
   color: var(--zapas-charcoal);
   border-color: var(--zapas-charcoal);
   border-radius: 0;
-  box-shadow: 3px 3px 0 var(--zapas-charcoal);
+  box-shadow: 3px 3px 0 #000000;
 }
 
 .barra-superior button:hover {
-  background: var(--zapas-red);
-  color: var(--zapas-paper);
+  background: var(--zapas-muted-red);
+  color: var(--zapas-charcoal);
   border-color: var(--zapas-charcoal);
-  box-shadow: 5px 5px 0 var(--zapas-charcoal);
+  box-shadow: 6px 6px 0 #000000;
 }
 
 /* Estrutura das páginas */
@@ -3581,6 +3601,25 @@ textarea:focus {
 }
 
 @media (max-width: 620px) {
+  .app-layout .barra-superior {
+    height: 54px;
+    gap: 7px;
+    padding: 7px 9px 8px;
+  }
+
+  .barra-superior-titulo {
+    height: 34px;
+  }
+
+  .barra-superior button,
+  .barra-superior .btn-menu-lateral,
+  .barra-superior .btn-voltar-pdv {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px;
+    box-shadow: 2px 2px 0 var(--zapas-charcoal);
+  }
+
   .cabecalho-dashboard::after,
   .produtos-cabecalho::after,
   .mov-cabecalho::after,
@@ -3721,19 +3760,21 @@ textarea:focus {
   }
 
   .barra-superior {
-    height: 58px;
-    padding: 8px 16px;
+    height: 54px;
+    padding: 7px 14px 8px;
   }
 
   .barra-superior button,
   .barra-superior .btn-menu-lateral,
   .barra-superior .btn-voltar-pdv {
-    min-width: 36px;
-    min-height: 36px;
-    padding: 6px 9px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 5px 8px;
   }
 
   .barra-superior-titulo {
+    height: 34px;
+    padding: 3px 10px;
     font-size: 14px;
   }
 
@@ -3744,7 +3785,7 @@ textarea:focus {
   .vendas-page,
   .caixa-page,
   .inicio-page {
-    min-height: calc(100vh - 58px);
+    min-height: calc(100vh - 54px);
     padding: 18px;
   }
 
@@ -3928,7 +3969,7 @@ textarea:focus {
   }
 
   .app-layout-pdv .pdv-page {
-    height: calc(100dvh - 58px);
+    height: calc(100dvh - 54px);
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -4379,7 +4420,7 @@ textarea:focus {
  * carrinho passa a ser a principal área visual da operação.
  */
 .app-layout-pdv .pdv-page {
-  height: calc(100dvh - 70px);
+  height: calc(100dvh - 62px);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -4800,7 +4841,7 @@ textarea:focus {
 
 @media (min-width: 861px) and (max-height: 820px) {
   .app-layout-pdv .pdv-page {
-    height: calc(100dvh - 58px);
+    height: calc(100dvh - 54px);
   }
 
   .app-layout-pdv .pdv-fluxo {
@@ -4976,5 +5017,11 @@ textarea:focus {
   .app-layout-pdv .pdv-carrinho .pdv-itens article > .pdv-remover {
     grid-column: 3;
     grid-row: 1 / span 2;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1440px) {
+  .app-layout-pdv .pdv-page {
+    height: calc(100dvh - 54px);
   }
 }

@@ -1,57 +1,75 @@
 .barra-superior{
     flex: 1;
     min-width: 0;
-    height: 58px;
-    background: var(--window);
-    padding: 10px 14px;
+    height: 62px;
+    background:
+        linear-gradient(rgb(26 24 21 / 5%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(26 24 21 / 5%) 1px, transparent 1px),
+        var(--zapas-paper, #f5eddd);
+    background-size: 18px 18px;
+    padding: 8px 14px 9px;
     display: flex;
     justify-content: end;
     align-items: center;
     gap: 8px;
-    border-top: 3px solid #FFFFFF;
-    border-left: 3px solid #FFFFFF;
-    border-right: 3px solid #404040;
-    border-bottom: 3px solid #404040;
-    box-shadow: 0 3px 0 #000000;
+    border: 0;
+    border-bottom: 4px solid #000000;
+    box-shadow: none;
     position: relative;
-    z-index: 1;
+    z-index: 30;
 }
 
 .barra-superior::before{
-    content: "";
-    width: 8px;
-    align-self: stretch;
-    background: repeating-linear-gradient(
-        180deg,
-        #808080 0 2px,
-        #FFFFFF 2px 4px
-    );
-    border: 2px solid;
-    border-color: #808080 #FFFFFF #FFFFFF #808080;
+    display: none;
 }
 
 .barra-superior-titulo{
+    position: relative;
     min-width: 0;
-    height: 30px;
+    height: 38px;
     margin-right: auto;
-    padding: 4px 10px;
+    padding: 4px 12px;
     display: flex;
     flex: 1;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(90deg, var(--primary), var(--primary-light));
-    color: var(--selection-text);
-    border: 2px solid #000000;
-    box-shadow: inset 1px 1px 0 #5A5AFF;
+    background:
+        linear-gradient(118deg, transparent 0 70%, rgb(245 237 221 / 15%) 70% 74%, transparent 74%),
+        var(--zapas-red, #a5261f);
+    color: var(--zapas-paper, #f5eddd);
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0 #000000;
     overflow: hidden;
     white-space: nowrap;
 }
 
+.barra-superior-titulo::after {
+    content: "CENTRAL OPERACIONAL  •  ZP—01";
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+    color: rgb(245 237 221 / 78%);
+    font-family: "Courier New", monospace;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.barra-superior-pdv .barra-superior-titulo::after {
+    content: "TERMINAL DE VENDAS  •  ZP—01";
+}
+
 .barra-superior-titulo .marca-zapas {
+    position: relative;
+    z-index: 1;
     min-width: max-content;
     display: inline-grid;
     overflow: visible;
-    font-size: inherit;
+    color: var(--zapas-paper, #f5eddd);
+    font-family: Impact, "Arial Narrow", sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
     line-height: 1;
     transform-style: preserve-3d;
     transform-origin: center;
@@ -77,45 +95,66 @@
     transform: rotateY(180deg);
 }
 
+.barra-superior-separador {
+    position: relative;
+    z-index: 1;
+    color: #dfbf38;
+    font-family: "Courier New", monospace;
+    font-size: 18px;
+    font-weight: 950;
+}
+
+.barra-superior-contexto {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--zapas-paper, #f5eddd);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .55px;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
 .barra-superior button{
     display:flex;
     align-items:center;
-    gap:14px;
-    padding:5px;
-    background:var(--button);
-    border:4px solid black;
-    font-size:16px;
-    font-weight:800;
+    justify-content: center;
+    gap:8px;
+    min-width: 36px;
+    min-height: 36px;
+    padding:5px 8px;
+    background:var(--zapas-cream, #eadfca);
+    color: var(--zapas-charcoal, #1a1815);
+    border:3px solid #000000;
+    border-radius: 0;
+    box-shadow:3px 3px 0 #000000;
+    font-size:14px;
+    font-weight:900;
     transition: background-color 150ms ease,
                 transform 150ms ease,
                 box-shadow 150ms ease;
     cursor:pointer;
-    border-top:2px solid white;
-    border-left:2px solid white;
-    border-right:2px solid #404040;
-    border-bottom:2px solid #404040;
-    box-shadow:2px 2px 0 black;
-    color: #000000;
 }
 
 .barra-superior button:hover{
-    background:var(--button-hover);
+    background:var(--zapas-muted-red, #d26857);
+    color: var(--zapas-charcoal, #1a1815);
     transform:translate(-2px,-2px);
-    box-shadow:4px 4px 0 black;
+    box-shadow:6px 6px 0 #000000;
 }
 
 .barra-superior button:active{
-    transform:translate(1px,1px);
-    box-shadow:1px 1px 0 black;
-    border-top:2px solid #404040;
-    border-left:2px solid #404040;
-    border-right:2px solid white;
-    border-bottom:2px solid white;
+    transform:translate(4px,4px);
+    box-shadow:none;
 }
 
 .barra-superior button:focus-visible{
-    outline: 2px dotted #000000;
-    outline-offset: -5px;
+    outline: 3px solid var(--zapas-paper, #f5eddd) !important;
+    outline-offset: 2px !important;
 }
 
 .barra-superior .btn-menu-lateral{
@@ -128,14 +167,14 @@
 }
 
 .barra-superior .btn-voltar-pdv{
-    min-height: 30px;
     flex-shrink: 0;
     gap: 7px;
-    padding-inline: 9px;
+    padding-inline: 12px;
 }
 
 .notificacoes-area {
     position: relative;
+    z-index: 1;
     flex: 0 0 auto;
 }
 
@@ -144,8 +183,18 @@
 }
 
 .barra-superior .btn-notificacoes.ativo {
-    background: #a92f26;
-    color: #fffaf0;
+    background: #dfbf38;
+    color: #1a1815;
+}
+
+.barra-superior .btn-sair {
+    background: var(--zapas-red, #a5261f);
+    color: var(--zapas-paper, #f5eddd);
+}
+
+.barra-superior .btn-sair:hover {
+    background: var(--zapas-muted-red, #d26857);
+    color: var(--zapas-charcoal, #1a1815);
 }
 
 .notificacoes-contador {
@@ -170,9 +219,9 @@
 }
 
 .notificacoes-painel {
-    width: 360px;
+    width: 390px;
     max-width: calc(100vw - 16px);
-    height: 340px;
+    max-height: min(440px, calc(100vh - 82px));
     position: absolute;
     top: calc(100% + 12px);
     right: -48px;
@@ -180,7 +229,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: #fffaf0;
+    background: #f5eddd;
     color: #1a1815;
     border: 3px solid #1a1815;
     box-shadow: 7px 7px 0 #1a1815;
@@ -207,14 +256,15 @@
 }
 
 .notificacoes-painel > header {
-    min-height: 56px;
+    min-height: 62px;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     padding: 9px 11px;
-    background: #d8c7a9;
+    background: #a92f26;
+    color: #fffaf0;
     border-bottom: 3px solid #1a1815;
 }
 
@@ -225,114 +275,203 @@
 }
 
 .notificacoes-painel > header svg {
-    color: #a92f26;
+    color: #dfbf38;
+}
+
+.notificacoes-painel > header > div > span {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.notificacoes-painel > header small {
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .8px;
 }
 
 .notificacoes-painel > header strong {
     font-family: Impact, "Arial Narrow", sans-serif;
-    font-size: 17px;
+    font-size: 19px;
+    font-weight: 500;
     letter-spacing: .7px;
     text-transform: uppercase;
 }
 
-.notificacoes-painel > header > span {
+.notificacoes-painel > header > b {
+    min-width: 31px;
+    height: 31px;
     flex-shrink: 0;
-    padding: 3px 5px;
-    background: #fffaf0;
-    border: 1px solid #1a1815;
-    font-size: 10px;
+    display: grid;
+    place-items: center;
+    padding: 0 6px;
+    background: #dfbf38;
+    color: #1a1815;
+    border: 2px solid #1a1815;
+    font-size: 12px;
     font-weight: 900;
 }
 
 .notificacoes-lista {
     min-height: 0;
     flex: 1 1 auto;
-    padding: 6px;
+    padding: 0;
     overflow-y: auto;
-    background: #d8c7a9;
+    background: #f5eddd;
     overscroll-behavior: contain;
     scrollbar-color: #a92f26 #d8c7a9;
     scrollbar-width: thin;
 }
 
-.notificacoes-lista article {
+.notificacoes-grupo {
+    --alerta-cor: #a92f26;
+    --alerta-fundo: #e5b4a8;
+}
+
+.notificacoes-grupo.critico {
+    --alerta-cor: #a94c23;
+    --alerta-fundo: #e5ba88;
+}
+
+.notificacoes-grupo.baixo {
+    --alerta-cor: #8a6c05;
+    --alerta-fundo: #dfbf38;
+}
+
+.notificacoes-grupo > header {
+    min-height: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px 6px 13px;
+    background: var(--alerta-fundo);
+    color: #1a1815;
+    border-bottom: 2px solid #1a1815;
+    border-left: 7px solid var(--alerta-cor);
+}
+
+.notificacoes-grupo:not(:first-child) > header { border-top: 2px solid #1a1815; }
+.notificacoes-grupo > header strong { font-size: 9px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; }
+.notificacoes-grupo > header span { min-width: 20px; text-align: center; font-size: 9px; font-weight: 900; }
+
+.notificacao-linha {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px;
-    padding: 10px;
-    margin-bottom: 5px;
+    padding: 10px 11px;
     background: #fffaf0;
-    border: 1px solid #776d5d;
+    color: #1a1815;
+    border-bottom: 1px solid #8d8476;
+    text-decoration: none;
 }
 
-.notificacoes-lista article:last-child {
-    margin-bottom: 0;
-}
-
-.notificacoes-lista article:nth-child(even) {
-    background: #eee3cf;
-}
-
-.notificacoes-lista article.inativo {
-    color: #625b50;
-    opacity: .75;
-}
+.notificacao-linha:last-child { border-bottom: 0; }
+.notificacao-linha:hover { background: #eee3cf; }
+.notificacao-linha:focus-visible { position: relative; z-index: 1; outline-offset: -4px !important; }
+.notificacao-linha > svg { color: #625b50; }
 
 .notificacao-produto-icone {
-    width: 32px;
-    height: 32px;
+    position: relative;
+    width: 36px;
+    height: 36px;
     display: grid;
     place-items: center;
-    padding: 4px;
-    background: #c95f52;
+    background: var(--alerta-fundo);
+    color: var(--alerta-cor);
     border: 2px solid #1a1815;
-    box-shadow: 0 0 0 2px #fffaf0;
+    box-shadow: 2px 2px 0 #1a1815;
+    transform: rotate(-2deg);
 }
 
-.notificacoes-lista article > div {
+.notificacao-produto-icone::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid currentColor;
+    opacity: .45;
+}
+
+.notificacao-produto-icone > svg {
+    position: relative;
+    z-index: 1;
+    stroke-width: 2.4;
+}
+
+.notificacao-produto-icone > b {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    z-index: 2;
+    min-width: 16px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    padding: 0 3px;
+    background: #1a1815;
+    color: #fffaf0;
+    border: 1px solid #fffaf0;
+    font-family: "Courier New", monospace;
+    font-size: 9px;
+    font-weight: 950;
+    line-height: 1;
+    transform: rotate(2deg);
+}
+
+.notificacao-produto-dados {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.notificacoes-lista article strong,
-.notificacoes-lista article small {
-    display: block;
+.notificacao-produto-dados > span:first-child {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.notificacao-produto-dados strong {
     overflow: hidden;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.notificacoes-lista article strong {
-    font-size: 12px;
+.notificacao-produto-dados > span:first-child b {
+    flex: 0 0 auto;
+    color: var(--alerta-cor);
+    font-size: 9px;
+    font-weight: 900;
+    text-transform: uppercase;
 }
 
-.notificacoes-lista article small {
-    margin-top: 2px;
+.notificacao-produto-dados small {
+    margin-top: 3px;
     color: #625b50;
     font-size: 9px;
     font-weight: 800;
 }
 
-.notificacoes-lista article p {
-    margin-top: 4px;
-    font-size: 10px;
+.notificacao-progresso {
+    height: 6px;
+    display: block;
+    margin-top: 6px;
+    overflow: hidden;
+    background: #d8c7a9;
+    border: 1px solid #1a1815;
 }
 
-.notificacao-falta {
-    max-width: 74px;
-    padding: 4px 5px;
-    overflow: hidden;
-    background: #e1a196;
-    border: 1px solid #1a1815;
-    font-size: 9px;
-    font-weight: 900;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.notificacao-progresso i {
+    height: 100%;
+    display: block;
+    background: var(--alerta-cor);
 }
 
 .notificacoes-vazio {
-    height: 100%;
+    min-height: 190px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -350,6 +489,33 @@
     font-size: 11px;
 }
 
+.notificacoes-painel > footer {
+    flex: 0 0 auto;
+    padding: 9px;
+    background: #d8c7a9;
+    border-top: 3px solid #1a1815;
+}
+
+.notificacoes-painel > footer a {
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 10px;
+    background: #a92f26;
+    color: #fffaf0;
+    border: 2px solid #1a1815;
+    box-shadow: 3px 3px 0 #1a1815;
+    font-size: 10px;
+    font-weight: 900;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.notificacoes-painel > footer a:hover { background: #7d211b; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #1a1815; }
+.notificacoes-painel > footer a:active { transform: translate(2px, 2px); box-shadow: none; }
+
 @media (max-width: 900px){
     .barra-superior .btn-menu-lateral{
         display: none;
@@ -360,23 +526,41 @@
     }
 }
 
+@media (max-width: 760px) {
+    .barra-superior-titulo::after {
+        display: none;
+    }
+}
+
 @media (max-width: 520px){
     .barra-superior{
-        height: 52px;
-        padding: 8px;
-    }
-
-    .barra-superior::before{
-        display: none;
+        height: 54px;
+        gap: 7px;
+        padding: 7px 9px 8px;
     }
 
     .barra-superior-titulo{
-        padding: 4px 7px;
+        height: 34px;
+        gap: 7px;
+        padding: 4px 8px;
         font-size: 12px;
+        box-shadow: 2px 2px 0 #000000;
+    }
+
+    .barra-superior-titulo .marca-zapas {
+        font-size: 14px;
+    }
+
+    .barra-superior-separador,
+    .barra-superior-contexto {
+        display: none;
     }
 
     .barra-superior button{
+        min-width: 32px;
+        min-height: 32px;
         padding: 4px;
+        box-shadow: 2px 2px 0 #000000;
     }
 
     .barra-superior .btn-voltar-pdv span{
@@ -393,9 +577,9 @@
     .barra-superior .notificacoes-painel {
         width: auto;
         max-width: none;
-        height: min(340px, calc(100dvh - 70px));
+        max-height: calc(100dvh - 70px);
         position: fixed;
-        top: 60px;
+        top: 58px;
         right: 8px;
         left: 8px;
         transform-origin: top center;
